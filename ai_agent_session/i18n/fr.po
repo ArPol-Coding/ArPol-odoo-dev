@@ -198,6 +198,12 @@ msgstr ""
 #. module: ai_agent_session
 #. odoo-python
 #: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
+msgid "Could not reach the AI Agent webhook: %(error)s %(detail)s"
+msgstr "Impossible de joindre le webhook de l'agent IA : %(error)s %(detail)s"
+
+#. module: ai_agent_session
+#. odoo-python
+#: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
 msgid "Could not reach the AI Agent webhook: %s"
 msgstr "Impossible de joindre le webhook de l'agent IA : %s"
 

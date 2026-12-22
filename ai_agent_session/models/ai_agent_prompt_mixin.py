@@ -7,6 +7,9 @@ from odoo.tools import html2plaintext
 # Nombre de messages du chatter transmis à l'agent : les plus récents seulement. Tout l'historique
 # faisait dépasser la limite de taille du prompt côté IArPol (400 « prompt requis »).
 AI_AGENT_CHATTER_LIMIT = 5
+# Longueur maximale de chaque message transmis (un mail entrant avec son historique cité peut à lui
+# seul dépasser la limite) : 5 x 2 500 caractères gardent le prompt nettement sous 20 000.
+AI_AGENT_MESSAGE_MAX = 2500
 
 
 class AiAgentPromptMixin(models.AbstractModel):
@@ -82,6 +85,8 @@ class AiAgentPromptMixin(models.AbstractModel):
             body = html2plaintext(message.body) if message.body else ''
             if not body:
                 continue
+            if len(body) > AI_AGENT_MESSAGE_MAX:
+                body = body[:AI_AGENT_MESSAGE_MAX] + ' […]'
             author = message.author_id.display_name or message.email_from or 'System'
             lines.append(f"[{message.date}] {author}: {body}")
             if len(lines) == AI_AGENT_CHATTER_LIMIT:

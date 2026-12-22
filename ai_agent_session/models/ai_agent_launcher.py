@@ -7,12 +7,13 @@ import json
 import logging
 import re
 import secrets
+import time
 import uuid
 
 import requests
 from markupsafe import Markup
 
-from odoo import _, api, models
+from odoo import SUPERUSER_ID, _, api, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import consteq, plaintext2html
 from odoo.tools.misc import hmac
@@ -26,6 +27,8 @@ CALLBACK_SCOPE = 'ai_agent_session.notify'
 NOTIFY_STATUSES = ('succeeded', 'failed', 'interrupted', 'needs')
 EXCERPT_MAX = 1500
 ERROR_MAX = 600
+# Validité du jeton de retour : un peu plus que la surveillance d'IArPol (7 jours).
+CALLBACK_TOKEN_DAYS = 8
 SESSION_ID_RE = re.compile(r'^ses_[A-Za-z0-9]{1,80}$')
 
 
@@ -53,6 +56,12 @@ class AiAgentLauncher(models.AbstractModel):
             )
             response.raise_for_status()
             return response.json()
+        except requests.HTTPError as exc:
+            # Le corps de la réponse porte la raison du refus (ex. « prompt requis ») : sans lui,
+            # l'utilisateur ne voit que « 400 Client Error ».
+            detail = (getattr(exc.response, 'text', '') or '')[:300]
+            _logger.warning("AI Agent webhook call failed (%s %s): %s %s", method, path, exc, detail)
+            raise UserError(_("Could not reach the AI Agent webhook: %(error)s %(detail)s", error=exc, detail=detail)) from exc
         except (requests.RequestException, ValueError) as exc:
             _logger.warning("AI Agent webhook call failed (%s %s): %s", method, path, exc)
             raise UserError(_("Could not reach the AI Agent webhook: %s", exc)) from exc
@@ -67,16 +76,19 @@ class AiAgentLauncher(models.AbstractModel):
         record.with_user(user).check_access('read')
         title = (label or request_text.strip().splitlines()[0])[:80]
         permission = permission or AI_AGENT_PERMISSION_DEFAULT
-        data = self._ai_agent_webhook(user, 'POST', '/api/webhook/sessions', {
+        payload = {
             'cwd': user.claude_webhook_cwd,
             'prompt': self._ai_agent_build_prompt(record, request_text),
             'label': title,
             'model': model or None,
             'permission': permission,
             'idempotencyKey': f'odoo-ai-agent-{uuid.uuid4()}',
-            'callbackUrl': f'{record.get_base_url().rstrip("/")}{CALLBACK_ROUTE}',
-            'callbackToken': self._ai_agent_callback_token(record, user),
-        })
+        }
+        # Note de fin seulement si l'enregistrement a un chatter pour la recevoir.
+        if hasattr(record, 'message_post'):
+            payload['callbackUrl'] = f'{record.get_base_url().rstrip("/")}{CALLBACK_ROUTE}'
+            payload['callbackToken'] = self._ai_agent_callback_token(record, user)
+        data = self._ai_agent_webhook(user, 'POST', '/api/webhook/sessions', payload)
         self._ai_agent_post_note(record, data, title, request_text, model, permission)
         return data
 
@@ -115,8 +127,10 @@ class AiAgentLauncher(models.AbstractModel):
     @api.model
     def _ai_agent_callback_token(self, record, user):
         """Jeton de retour signé avec la clé secrète de la base : il désigne l'enregistrement et
-        l'utilisateur à prévenir, sans rien stocker dans Odoo. Le nonce rend chaque jeton unique."""
-        payload = json.dumps([record._name, record.id, user.id, secrets.token_hex(8)], separators=(',', ':'))
+        l'utilisateur à prévenir, sans rien stocker dans Odoo. Le nonce rend chaque jeton unique ;
+        il expire après CALLBACK_TOKEN_DAYS jours."""
+        expires = int(time.time()) + CALLBACK_TOKEN_DAYS * 86400
+        payload = json.dumps([record._name, record.id, user.id, expires, secrets.token_hex(8)], separators=(',', ':'))
         data = base64.urlsafe_b64encode(payload.encode()).decode().rstrip('=')
         return f'{data}.{hmac(self.env(su=True), CALLBACK_SCOPE, data)}'
 
@@ -130,10 +144,10 @@ class AiAgentLauncher(models.AbstractModel):
         if not consteq(signature.encode(), expected.encode()):
             return None
         try:
-            model, res_id, uid, _nonce = json.loads(base64.urlsafe_b64decode(data + '=' * (-len(data) % 4)))
+            model, res_id, uid, expires, _nonce = json.loads(base64.urlsafe_b64decode(data + '=' * (-len(data) % 4)))
         except (ValueError, TypeError):
             return None
-        if model not in self.env:
+        if model not in self.env or not isinstance(expires, int) or expires < time.time():
             return None
         return self.env[model].sudo().browse(res_id), self.env['res.users'].sudo().browse(uid)
 
@@ -167,7 +181,7 @@ class AiAgentLauncher(models.AbstractModel):
         if not hasattr(record, 'message_post'):
             return
         body = self.with_context(lang=user.lang)._ai_agent_end_note_body(data)
-        record.sudo().message_post(
+        record.with_user(SUPERUSER_ID).message_post(
             body=body, subtype_xmlid='mail.mt_note',
             author_id=self.env.ref('base.partner_root').id,
             partner_ids=user.partner_id.ids,
@@ -194,8 +208,10 @@ class AiAgentLauncher(models.AbstractModel):
             body += Markup("<p><b>%s</b></p>%s") % (
                 _("Last reply:"), plaintext2html(self._ai_agent_cut(excerpt.strip(), EXCERPT_MAX)),
             )
+        # Lien accepté seulement vers la page de cette session : la note est signée OdooBot, un lien
+        # arbitraire en ferait un bon support d'hameçonnage.
         open_url = data.get('openUrl')
-        if isinstance(open_url, str) and open_url.startswith(('https://', 'http://')):
+        if isinstance(open_url, str) and re.fullmatch(rf'https://[^/\s]+/open/{re.escape(data["sessionId"])}', open_url):
             body += Markup('<p><a href="%s">%s</a></p>') % (open_url, _("Open the session"))
         return body
 

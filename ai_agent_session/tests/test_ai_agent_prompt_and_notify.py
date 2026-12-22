@@ -2,9 +2,13 @@
 import json
 from unittest.mock import MagicMock, patch
 
+import requests
+
+from odoo.exceptions import UserError
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 LAUNCHER_REQUEST = 'odoo.addons.ai_agent_session.models.ai_agent_launcher.requests.request'
+LAUNCHER_TIME = 'odoo.addons.ai_agent_session.models.ai_agent_launcher.time.time'
 
 
 def _response(data):
@@ -85,6 +89,38 @@ class TestAiAgentPrompt(AiAgentCase):
     def test_wizard_title_typed_by_user_is_kept(self):
         self.assertEqual(self._launch(summary='My title')['label'], 'My title')
 
+    def test_long_chatter_message_is_cut(self):
+        self.partner.message_post(body='y' * 30000, subtype_xmlid='mail.mt_note')
+        prompt = self._launch()['prompt']
+        self.assertNotIn('y' * 2600, prompt)
+        self.assertIn('y' * 2400, prompt)
+        self.assertLess(len(prompt), 20000)
+
+    def test_webhook_error_text_is_shown_to_the_user(self):
+        wizard = self.env['ai.agent.session.wizard'].with_user(self.agent_user).create({
+            'res_model': 'res.partner', 'res_id': self.partner.id, 'request': 'Ping',
+        })
+        reply = _response({})
+        reply.raise_for_status.side_effect = requests.HTTPError(
+            '400 Client Error', response=MagicMock(text='{"error":"prompt requis"}'),
+        )
+        with patch(LAUNCHER_REQUEST, return_value=reply):
+            with self.assertRaises(UserError) as caught:
+                wizard.action_launch()
+        self.assertIn('prompt requis', str(caught.exception))
+
+    def test_no_callback_for_record_without_chatter(self):
+        country = self.env.ref('base.fr')
+        wizard = self.env['ai.agent.session.wizard'].with_user(self.agent_user).create({
+            'res_model': 'res.country', 'res_id': country.id, 'request': 'Ping',
+        })
+        with patch(LAUNCHER_REQUEST) as request_mock:
+            request_mock.return_value = _response({'name': 'ses_country001'})
+            wizard.action_launch()
+        payload = request_mock.call_args.kwargs['json']
+        self.assertNotIn('callbackUrl', payload)
+        self.assertNotIn('callbackToken', payload)
+
 
 @tagged('post_install', '-at_install')
 class TestAiAgentNotify(AiAgentCase):
@@ -137,6 +173,8 @@ class TestAiAgentNotify(AiAgentCase):
         self.assertNotIn('<blockquote', note.body)
         self.assertIn('https://iarpol.example/open/ses_end0001', note.body)
         self.assertIn(self.agent_user.partner_id, note.partner_ids)
+        self.assertEqual(note.author_id, self.env.ref('base.partner_root'))
+        self.assertEqual(note.create_uid, self.env.ref('base.user_root'))
         notified = self.env['mail.notification'].search([
             ('mail_message_id', '=', note.id), ('res_partner_id', '=', self.agent_user.partner_id.id),
         ])
@@ -168,6 +206,31 @@ class TestAiAgentNotify(AiAgentCase):
         self.assertEqual(self._notify(status='exploded'), 400)
         self.assertFalse(self._end_notes())
 
+    def test_expired_token_is_refused(self):
+        with patch(LAUNCHER_TIME, return_value=1_000_000):
+            old_token = self._token()
+        self.assertIsNone(self.launcher._ai_agent_check_callback_token(old_token))
+        self.assertEqual(self._notify(token=old_token), 403)
+
+    def test_inactive_user_is_refused(self):
+        token = self._token()
+        self.agent_user.active = False
+        self.assertEqual(self._notify(token=token), 403)
+        self.assertFalse(self._end_notes())
+
+    def test_user_without_read_access_is_refused(self):
+        portal = new_test_user(self.env, login='ai_agent_portal', groups='base.group_portal')
+        self.assertEqual(self._notify(token=self._token(user=portal)), 403)
+        self.assertFalse(self._end_notes())
+
+    def test_open_url_must_be_the_session_page(self):
+        self._notify(openUrl='javascript:alert(1)', sessionId='ses_end0001')
+        self._notify(openUrl='https://phishing.example/login', sessionId='ses_end0001')
+        for note in self._end_notes():
+            self.assertNotIn('javascript:', note.body)
+            self.assertNotIn('phishing.example', note.body)
+            self.assertNotIn('Open the session', note.body)
+
     def test_deleted_record_returns_404(self):
         doomed = self.env['res.partner'].create({'name': 'Doomed'})
         token = self._token(record=doomed)
@@ -195,6 +258,10 @@ class TestAiAgentNotifyRoute(HttpCase):
     def test_route_refuses_invalid_token(self):
         response = self._post({'token': 'x.y', 'sessionId': 'ses_route0002', 'status': 'succeeded'})
         self.assertEqual(response.status_code, 403)
+
+    def test_route_refuses_oversized_body(self):
+        response = self._post({'token': 'x.y', 'sessionId': 'ses_route0003', 'status': 'succeeded', 'excerpt': 'z' * 70000})
+        self.assertEqual(response.status_code, 413)
 
     def test_route_refuses_non_json(self):
         response = self.url_open('/ai_agent_session/notify', data='not json', headers={'Content-Type': 'application/json'})
