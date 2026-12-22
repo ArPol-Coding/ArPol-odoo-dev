@@ -1,21 +1,12 @@
 # -*- coding: utf-8 -*-
 # Construction du prompt envoyé à l'agent (utilisé par ai.agent.launcher). Aucune de ces méthodes
 # ne lit de champ de l'enregistrement qui les porte : seulement self.env et le record cible.
-import json
-import logging
-
 from odoo import models
 from odoo.tools import html2plaintext
 
-_logger = logging.getLogger(__name__)
-
-# Champs systématiquement exclus du dump JSON transmis à l'agent : binaires (trop volumineux,
-# inutiles en texte) et champs mail.thread qui dupliqueraient l'historique déjà transmis à part.
-AI_AGENT_EXCLUDED_FIELD_NAMES = {
-    'message_ids', 'message_follower_ids', 'message_partner_ids',
-    'message_main_attachment_id', 'activity_ids', 'website_message_ids',
-}
-AI_AGENT_EXCLUDED_FIELD_TYPES = {'binary'}
+# Nombre de messages du chatter transmis à l'agent : les plus récents seulement. Tout l'historique
+# faisait dépasser la limite de taille du prompt côté IArPol (400 « prompt requis »).
+AI_AGENT_CHATTER_LIMIT = 5
 
 
 class AiAgentPromptMixin(models.AbstractModel):
@@ -53,7 +44,8 @@ class AiAgentPromptMixin(models.AbstractModel):
         lines = [
             "# Context",
             "You were invoked automatically by a webhook from an Odoo record. "
-            "Below is everything needed to understand what this task is about.",
+            "Below is the context of this task: the record reference and its most recent chatter "
+            "messages. The record's field values are not included.",
             f"- Odoo database: {db_name} ({base_url})",
         ]
         if record:
@@ -65,8 +57,8 @@ class AiAgentPromptMixin(models.AbstractModel):
                 lines.append(f"- Company: {company.display_name}")
         lines.append(
             "You may connect to this database yourself via JSON-RPC/XML-RPC with your own "
-            "credentials, if you have any configured, to explore further than what is included "
-            "below — read/exploration only, the hard limits above still apply."
+            "credentials, if you have any configured, to read the record and explore further than "
+            "what is included below — read/exploration only, the hard limits above still apply."
         )
         return '\n'.join(lines)
 
@@ -79,36 +71,24 @@ class AiAgentPromptMixin(models.AbstractModel):
             "he will answer in the same session from IArPol."
         )
 
-    def _ai_agent_prompt_record_json(self, record):
-        if not record:
-            return ''
-        field_names = [
-            name for name, field in record._fields.items()
-            if field.type not in AI_AGENT_EXCLUDED_FIELD_TYPES
-            and name not in AI_AGENT_EXCLUDED_FIELD_NAMES
-        ]
-        try:
-            data = record.read(field_names)[0]
-        except Exception as exc:  # noqa: BLE001 - best-effort, ne doit jamais bloquer l'envoi
-            _logger.warning("AI Agent: could not serialize record %s: %s", record, exc)
-            return ''
-        return (
-            "# Full record data (JSON)\n"
-            "This is every stored field of the related record, as Odoo's technical 'view "
-            "record data' would show it:\n"
-            f"```json\n{json.dumps(data, default=str, ensure_ascii=False, indent=2)}\n```"
-        )
-
     def _ai_agent_prompt_chatter_history(self, record):
         if not record or not hasattr(record, 'message_ids'):
             return ''
         lines = []
-        for message in record.message_ids.sorted(key=lambda m: m.date or m.create_date):
-            author = message.author_id.display_name or message.email_from or 'System'
+        # Du plus récent au plus ancien (l'id départage les messages postés dans la même seconde),
+        # puis remis dans l'ordre chronologique pour la lecture.
+        messages = record.message_ids.sorted(key=lambda m: (m.date or m.create_date, m.id), reverse=True)
+        for message in messages:
             body = html2plaintext(message.body) if message.body else ''
             if not body:
                 continue
+            author = message.author_id.display_name or message.email_from or 'System'
             lines.append(f"[{message.date}] {author}: {body}")
+            if len(lines) == AI_AGENT_CHATTER_LIMIT:
+                break
         if not lines:
             return ''
-        return "# Full chatter history (includes past activities)\n" + '\n'.join(lines)
+        return (
+            f"# Recent chatter history (last {AI_AGENT_CHATTER_LIMIT} messages, oldest first)\n"
+            + '\n'.join(reversed(lines))
+        )

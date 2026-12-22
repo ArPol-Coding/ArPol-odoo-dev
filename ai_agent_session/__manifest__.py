@@ -3,7 +3,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 {
     'name': 'AI Agent Session',
-    'version': '18.0.3.1.0',
+    'version': '18.0.3.2.0',
     'summary': 'Launch an OpenCode session on the IArPol server from the chatter or a server action',
     'description': """
 AI Agent Session
@@ -11,9 +11,11 @@ AI Agent Session
 
 Adds an "AI Agent" button next to "Activities" in every chatter, and a "Launch AI Agent
 Session" server action type. Both call the IArPol webhook, which creates an OpenCode session
-on the server with a prompt built from the record's data, its chatter history and the request
-typed by the user. The session is then managed in IArPol: Odoo does not follow it. A chatter
-note records the session reference, the model and the permissions.
+on the server with a prompt built from the record reference, its last 5 chatter messages and the
+request typed by the user. The session is then managed in IArPol. A chatter note records the
+session reference, the model and the permissions. When the session finishes, fails or waits for
+an answer, IArPol calls back Odoo (signed token, no tracking model) and a second note notifies the
+user who launched it.
 
 The list of available models is synchronized from the same server (AI Agent preferences).
 """,

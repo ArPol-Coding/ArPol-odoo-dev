@@ -9,8 +9,9 @@
                 <field name="res_id" invisible="1"/>
                 <div class="alert alert-info" role="alert">
                     The request below is the main task sent to the agent. It also receives the
-                    full record data and the chatter history. The session runs on the IArPol
-                    server; a note with its reference is posted on this record.
+                    record reference and its last 5 chatter messages. The session runs on the
+                    IArPol server; a note with its reference is posted on this record, and another
+                    one notifies you when the session finishes or waits for your answer.
                 </div>
                 <group>
                     <field name="summary" placeholder="e.g. Analyse this ticket"/>

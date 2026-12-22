@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0-20260926\n"
+"Project-Id-Version: Odoo Server 18.0-20261203\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-03 21:10+0000\n"
-"PO-Revision-Date: 2026-11-03 21:10+0000\n"
+"POT-Creation-Date: 2026-12-22 10:52+0000\n"
+"PO-Revision-Date: 2026-12-22 10:52+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -89,6 +89,30 @@ msgstr ""
 #. module: ai_agent_session
 #: model:ir.model.fields,field_description:ai_agent_session.field_res_users__claude_webhook_cwd
 msgid "AI Agent Working Directory"
+msgstr ""
+
+#. module: ai_agent_session
+#. odoo-python
+#: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
+msgid "AI Agent session failed: %s"
+msgstr ""
+
+#. module: ai_agent_session
+#. odoo-python
+#: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
+msgid "AI Agent session finished: %s"
+msgstr ""
+
+#. module: ai_agent_session
+#. odoo-python
+#: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
+msgid "AI Agent session interrupted: %s"
+msgstr ""
+
+#. module: ai_agent_session
+#. odoo-python
+#: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
+msgid "AI Agent session is waiting for your answer: %s"
 msgstr ""
 
 #. module: ai_agent_session
@@ -213,6 +237,12 @@ msgid "Each AI Agent model must have a unique code."
 msgstr ""
 
 #. module: ai_agent_session
+#. odoo-python
+#: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
+msgid "Error:"
+msgstr ""
+
+#. module: ai_agent_session
 #: model:ir.model.fields,field_description:ai_agent_session.field_ai_agent_model__id
 #: model:ir.model.fields,field_description:ai_agent_session.field_ai_agent_session_wizard__id
 msgid "ID"
@@ -241,6 +271,12 @@ msgid "Last Updated on"
 msgstr ""
 
 #. module: ai_agent_session
+#. odoo-python
+#: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
+msgid "Last reply:"
+msgstr ""
+
+#. module: ai_agent_session
 #: model_terms:ir.ui.view,arch_db:ai_agent_session.ai_agent_session_wizard_view_form
 msgid "Launch"
 msgstr ""
@@ -259,8 +295,8 @@ msgstr ""
 #: model:ir.model.fields,help:ai_agent_session.field_ir_actions_server__ai_agent_request
 #: model:ir.model.fields,help:ai_agent_session.field_ir_cron__ai_agent_request
 msgid ""
-"Main task sent to the agent. It also receives the full data of the record "
-"the action runs on, and its chatter history."
+"Main task sent to the agent. It also receives the reference of the record "
+"the action runs on, and its last 5 chatter messages."
 msgstr ""
 
 #. module: ai_agent_session
@@ -298,14 +334,16 @@ msgid "Name"
 msgstr ""
 
 #. module: ai_agent_session
-#. odoo-python
-#: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
-msgid "Open the session"
+#: model:ir.model.fields,help:ai_agent_session.field_ai_agent_session_wizard__summary
+msgid ""
+"Names the session in IArPol and in the chatter notes. Defaults to the "
+"record's name."
 msgstr ""
 
 #. module: ai_agent_session
-#: model:ir.model.fields,help:ai_agent_session.field_ai_agent_session_wizard__summary
-msgid "Optional. Names the session in IArPol and in the chatter note."
+#. odoo-python
+#: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
+msgid "Open the session"
 msgstr ""
 
 #. module: ai_agent_session
@@ -398,8 +436,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ai_agent_session.ai_agent_session_wizard_view_form
 msgid ""
 "The request below is the main task sent to the agent. It also receives the\n"
-"                    full record data and the chatter history. The session runs on the IArPol\n"
-"                    server; a note with its reference is posted on this record."
+"                    record reference and its last 5 chatter messages. The session runs on the\n"
+"                    IArPol server; a note with its reference is posted on this record, and another\n"
+"                    one notifies you when the session finishes or waits for your answer."
 msgstr ""
 
 #. module: ai_agent_session

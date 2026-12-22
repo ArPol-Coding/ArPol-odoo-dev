@@ -29,8 +29,8 @@ class IrActionsServer(models.Model):
     )
     ai_agent_request = fields.Text(
         string="Agent Request",
-        help="Main task sent to the agent. It also receives the full data of the record the "
-             "action runs on, and its chatter history.",
+        help="Main task sent to the agent. It also receives the reference of the record the "
+             "action runs on, and its last 5 chatter messages.",
     )
     ai_agent_model_id = fields.Many2one(
         'ai.agent.model', string="AI Model", domain=[('active', '=', True)], help=AI_AGENT_MODEL_HELP,

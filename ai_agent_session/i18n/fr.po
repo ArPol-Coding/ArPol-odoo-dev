@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-03 21:10+0000\n"
-"PO-Revision-Date: 2026-11-03 21:10+0000\n"
+"PO-Revision-Date: 2026-12-22 11:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -19,10 +19,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
 msgid "%(user)s has no AI Agent webhook configured (Preferences > AI Agent)."
-msgstr "%(user)s n'a pas de webhook d'agent IA configuré (Préférences > AI Agent)."
-"%(user)s n'a pas de webhook d'agent IA configuré (Préférences > AI "
-"Agent).%(user)s n'a aucun webhook d'agent IA configuré (Préférences > Agent "
-"IA)."
+msgstr ""
+"%(user)s n'a aucun webhook d'agent IA configuré (Préférences > Agent IA)."
 
 #. module: ai_agent_session
 #. odoo-python
@@ -97,6 +95,30 @@ msgstr "Dossier de travail de l'agent IA"
 #. module: ai_agent_session
 #. odoo-python
 #: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
+msgid "AI Agent session failed: %s"
+msgstr "Session d'agent IA en échec : %s"
+
+#. module: ai_agent_session
+#. odoo-python
+#: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
+msgid "AI Agent session finished: %s"
+msgstr "Session d'agent IA terminée : %s"
+
+#. module: ai_agent_session
+#. odoo-python
+#: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
+msgid "AI Agent session interrupted: %s"
+msgstr "Session d'agent IA interrompue : %s"
+
+#. module: ai_agent_session
+#. odoo-python
+#: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
+msgid "AI Agent session is waiting for your answer: %s"
+msgstr "Session d'agent IA en attente de votre réponse : %s"
+
+#. module: ai_agent_session
+#. odoo-python
+#: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
 msgid "AI Agent session launched: %s"
 msgstr "Session d'agent IA lancée : %s"
 
@@ -148,12 +170,9 @@ msgstr "Demander — attendre une confirmation dans IArPol"
 msgid ""
 "Base URL of the IArPol webhook server (e.g. https://hook.arpol.fr). Leave "
 "empty to disable AI Agent sessions for your account."
-msgstr "URL de base du serveur webhook IArPol (ex. https://hook.arpol.fr). Laisser vide pour désactiver les sessions d'agent IA pour votre compte."
+msgstr ""
 "URL de base du serveur webhook IArPol (ex. https://hook.arpol.fr). Laisser "
-"vide pour désactiver les sessions d'agent IA pour votre compte.URL de base "
-"de votre serveur webhook Claude Code personnel (ex. "
-"https://iassistant.arpol.fr). Laissez vide pour désactiver les sessions "
-"d'agent IA pour votre compte."
+"vide pour désactiver les sessions d'agent IA pour votre compte."
 
 #. module: ai_agent_session
 #: model_terms:ir.ui.view,arch_db:ai_agent_session.ai_agent_session_wizard_view_form
@@ -171,7 +190,10 @@ msgid ""
 "Connect the \"AI Agent\" button of the chatter (and the \"Launch AI Agent\n"
 "                        Session\" server action) to the IArPol webhook. Each launch creates a\n"
 "                        session on the IArPol server."
-msgstr "Relie le bouton « AI Agent » du chatter (et l'action serveur « Launch AI Agent Session ») au webhook IArPol. Chaque lancement crée une session sur le serveur IArPol."
+msgstr ""
+"Relie le bouton « AI Agent » du chatter (et l'action serveur « Launch AI "
+"Agent Session ») au webhook IArPol. Chaque lancement crée une session sur le"
+" serveur IArPol."
 
 #. module: ai_agent_session
 #. odoo-python
@@ -207,12 +229,9 @@ msgstr "Refuser — bloquer toute action"
 msgid ""
 "Directory the agent opens when a session starts (must be inside the "
 "allowedRoots of the IArPol webhook configuration)."
-msgstr "Dossier ouvert par l'agent au démarrage d'une session (doit être dans les allowedRoots de la configuration du webhook IArPol)."
+msgstr ""
 "Dossier ouvert par l'agent au démarrage d'une session (doit être dans les "
-"allowedRoots de la configuration du webhook IArPol).Dossier que l'agent "
-"ouvre au démarrage d'une session (il doit se trouver dans les dossiers "
-"autorisés par la configuration de votre serveur webhook). L'agent lit et "
-"écrit des fichiers relativement à ce dossier."
+"allowedRoots de la configuration du webhook IArPol)."
 
 #. module: ai_agent_session
 #: model:ir.model.fields,field_description:ai_agent_session.field_ai_agent_model__display_name
@@ -224,6 +243,12 @@ msgstr "Nom affiché"
 #: model:ir.model.constraint,message:ai_agent_session.constraint_ai_agent_model_code_unique
 msgid "Each AI Agent model must have a unique code."
 msgstr "Chaque modèle d'agent IA doit avoir un code unique."
+
+#. module: ai_agent_session
+#. odoo-python
+#: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
+msgid "Error:"
+msgstr "Erreur :"
 
 #. module: ai_agent_session
 #: model:ir.model.fields,field_description:ai_agent_session.field_ai_agent_model__id
@@ -254,6 +279,12 @@ msgid "Last Updated on"
 msgstr "Dernière mise à jour le"
 
 #. module: ai_agent_session
+#. odoo-python
+#: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
+msgid "Last reply:"
+msgstr "Dernière réponse :"
+
+#. module: ai_agent_session
 #: model_terms:ir.ui.view,arch_db:ai_agent_session.ai_agent_session_wizard_view_form
 msgid "Launch"
 msgstr "Lancer"
@@ -272,21 +303,21 @@ msgstr "Lancer une session d'agent IA depuis le chatter"
 #: model:ir.model.fields,help:ai_agent_session.field_ir_actions_server__ai_agent_request
 #: model:ir.model.fields,help:ai_agent_session.field_ir_cron__ai_agent_request
 msgid ""
-"Main task sent to the agent. It also receives the full data of the record "
-"the action runs on, and its chatter history."
-msgstr "Tâche principale confiée à l'agent. Il reçoit aussi les données complètes de l'enregistrement sur lequel l'action s'exécute, et son historique de chatter."
-"Tâche principale confiée à l'agent. Il reçoit aussi les données complètes de"
-" l'enregistrement sur lequel l'action s'exécute, et son historique de "
-"chatter.Tâche principale envoyée à l'agent. Il reçoit aussi toutes les "
-"données de l'enregistrement sur lequel l'action s'exécute, ainsi que son "
-"historique de chatter."
+"Main task sent to the agent. It also receives the reference of the record "
+"the action runs on, and its last 5 chatter messages."
+msgstr ""
+"Tâche principale confiée à l'agent. Il reçoit aussi la référence de "
+"l'enregistrement sur lequel l'action s'exécute et ses 5 derniers messages du"
+" chatter."
 
 #. module: ai_agent_session
 #: model:ir.model.fields,help:ai_agent_session.field_res_users__ai_agent_default_model_id
 msgid ""
 "Model preselected when you launch an AI Agent session. Empty = the server's "
 "default."
-msgstr "Modèle présélectionné lorsque vous lancez une session d'agent IA. Vide = modèle par défaut du serveur."
+msgstr ""
+"Modèle présélectionné lorsque vous lancez une session d'agent IA. Vide = "
+"modèle par défaut du serveur."
 
 #. module: ai_agent_session
 #: model:ir.model.fields,help:ai_agent_session.field_ai_agent_session_wizard__ai_model_id
@@ -296,7 +327,10 @@ msgid ""
 "Model that handles the task. The list comes from the AI Agent server: use "
 "the Synchronize button in your AI Agent preferences when it changes. Empty ="
 " the server's default."
-msgstr "Modèle qui traite la tâche. La liste vient du serveur IArPol : utiliser le bouton Synchroniser dans vos préférences d'agent IA après un changement. Vide = modèle par défaut du serveur."
+msgstr ""
+"Modèle qui traite la tâche. La liste vient du serveur IArPol : utiliser le "
+"bouton Synchroniser dans vos préférences d'agent IA après un changement. "
+"Vide = modèle par défaut du serveur."
 
 #. module: ai_agent_session
 #. odoo-python
@@ -308,12 +342,23 @@ msgstr "Modèle :"
 #: model_terms:ir.actions.act_window,help:ai_agent_session.ai_agent_model_action
 msgid ""
 "Models available on the IArPol server. Use Synchronize to refresh the list."
-msgstr "Modèles disponibles sur le serveur IArPol. Utilisez Synchroniser pour actualiser la liste."
+msgstr ""
+"Modèles disponibles sur le serveur IArPol. Utilisez Synchroniser pour "
+"actualiser la liste."
 
 #. module: ai_agent_session
 #: model:ir.model.fields,field_description:ai_agent_session.field_ai_agent_model__name
 msgid "Name"
 msgstr "Nom"
+
+#. module: ai_agent_session
+#: model:ir.model.fields,help:ai_agent_session.field_ai_agent_session_wizard__summary
+msgid ""
+"Names the session in IArPol and in the chatter notes. Defaults to the "
+"record's name."
+msgstr ""
+"Nomme la session dans IArPol et dans les notes du chatter. Par défaut, le "
+"nom de l'enregistrement."
 
 #. module: ai_agent_session
 #. odoo-python
@@ -322,22 +367,12 @@ msgid "Open the session"
 msgstr "Ouvrir la session"
 
 #. module: ai_agent_session
-#: model:ir.model.fields,help:ai_agent_session.field_ai_agent_session_wizard__summary
-msgid "Optional. Names the session in IArPol and in the chatter note."
-msgstr "Facultatif. Nomme la session dans IArPol et dans la note du chatter."
-"Facultatif. Nomme la session dans IArPol et dans la note du "
-"chatter.Facultatif. Nomme la session dans Claude Code et dans le menu des "
-"notifications."
-
-#. module: ai_agent_session
 #: model:ir.model.fields,help:ai_agent_session.field_ir_actions_server__ai_agent_title
 #: model:ir.model.fields,help:ai_agent_session.field_ir_cron__ai_agent_title
 msgid ""
 "Optional. Names the session; defaults to the first line of the request."
-msgstr "Facultatif. Nomme la session ; par défaut, la première ligne de la demande."
-"Facultatif. Nomme la session ; par défaut, la première ligne de la "
-"demande.Facultatif. Nomme la session ; par défaut, la première ligne de la "
-"demande."
+msgstr ""
+"Facultatif. Nomme la session ; par défaut, la première ligne de la demande."
 
 #. module: ai_agent_session
 #: model:ir.model.fields,field_description:ai_agent_session.field_ai_agent_session_wizard__ai_permission
@@ -400,7 +435,9 @@ msgstr "Session :"
 #. odoo-python
 #: code:addons/ai_agent_session/models/ai_agent_launcher.py:0
 msgid "Set an AI Agent working directory in your preferences first."
-msgstr "Définissez d'abord un dossier de travail pour l'agent IA dans vos préférences."
+msgstr ""
+"Définissez d'abord un dossier de travail pour l'agent IA dans vos "
+"préférences."
 
 #. module: ai_agent_session
 #: model:ir.model.fields,field_description:ai_agent_session.field_ai_agent_model__status
@@ -422,9 +459,15 @@ msgstr "Synchroniser les modèles IA"
 #: model_terms:ir.ui.view,arch_db:ai_agent_session.ai_agent_session_wizard_view_form
 msgid ""
 "The request below is the main task sent to the agent. It also receives the\n"
-"                    full record data and the chatter history. The session runs on the IArPol\n"
-"                    server; a note with its reference is posted on this record."
-msgstr "La demande ci-dessous est la tâche principale confiée à l'agent. Il reçoit aussi les données complètes de l'enregistrement et l'historique du chatter. La session tourne sur le serveur IArPol ; une note contenant sa référence est postée sur cet enregistrement."
+"                    record reference and its last 5 chatter messages. The session runs on the\n"
+"                    IArPol server; a note with its reference is posted on this record, and another\n"
+"                    one notifies you when the session finishes or waits for your answer."
+msgstr ""
+"La demande ci-dessous est la tâche principale confiée à l'agent. Il reçoit "
+"aussi la référence de l'enregistrement et ses 5 derniers messages du "
+"chatter. La session tourne sur le serveur IArPol ; une note contenant sa "
+"référence est postée sur cet enregistrement, puis une autre vous prévient "
+"quand la session se termine ou attend votre réponse."
 
 #. module: ai_agent_session
 #: model:ir.model.fields,field_description:ai_agent_session.field_ai_agent_session_wizard__summary
@@ -436,11 +479,9 @@ msgstr "Titre"
 msgid ""
 "Token of the IArPol webhook, sent in the X-Webhook-Token header. Find it in "
 "~/.config/iarpol/webhook.json on the IArPol server."
-msgstr "Jeton du webhook IArPol, envoyé dans l'en-tête X-Webhook-Token. Il se trouve dans ~/.config/iarpol/webhook.json sur le serveur IArPol."
+msgstr ""
 "Jeton du webhook IArPol, envoyé dans l'en-tête X-Webhook-Token. Il se trouve"
-" dans ~/.config/iarpol/webhook.json sur le serveur IArPol.Jeton webhook "
-"dédié à votre serveur (distinct de tout jeton d'application personnel). Vous"
-" le trouverez dans ~/.claude-console/config.json sur votre serveur."
+" dans ~/.config/iarpol/webhook.json sur le serveur IArPol."
 
 #. module: ai_agent_session
 #: model:ir.model.fields,field_description:ai_agent_session.field_ir_actions_server__state
@@ -484,12 +525,10 @@ msgstr "Utilisateur"
 msgid ""
 "User whose AI Agent webhook (Preferences > AI Agent) runs the session. "
 "Needed because automated actions run as OdooBot, which has no webhook."
-msgstr "Utilisateur dont le webhook d'agent IA (Préférences > AI Agent) lance la session. Nécessaire car les actions automatisées s'exécutent sous OdooBot, qui n'a pas de webhook."
-"Utilisateur dont le webhook d'agent IA (Préférences > AI Agent) lance la "
+msgstr ""
+"Utilisateur dont le webhook d'agent IA (Préférences > Agent IA) lance la "
 "session. Nécessaire car les actions automatisées s'exécutent sous OdooBot, "
-"qui n'a pas de webhook.Utilisateur dont le webhook d'agent IA (Préférences >"
-" Agent IA) exécute la session. Nécessaire car les actions automatisées "
-"s'exécutent en tant qu'OdooBot, qui n'a pas de webhook."
+"qui n'a pas de webhook."
 
 #. module: ai_agent_session
 #: model:ir.model.fields,field_description:ai_agent_session.field_ai_agent_model__variants
@@ -510,7 +549,12 @@ msgid ""
 "• Allow — default. Commands and file changes run without confirmation.\n"
 "• Ask — the session waits for an answer in IArPol before each sensitive action.\n"
 "• Deny — the agent can read and reason, but every action is refused."
-msgstr "Ce que l'agent peut faire sans demander au préalable :\\n• Autoriser — par défaut. Commandes et modifications de fichiers sans confirmation.\\n• Demander — la session attend une réponse dans IArPol avant chaque action sensible.\\n• Refuser — l'agent peut lire et raisonner, mais chaque action est refusée."
+msgstr ""
+"Ce que l'agent peut faire sans demander au préalable :\\n• Autoriser — par "
+"défaut. Commandes et modifications de fichiers sans confirmation.\\n• "
+"Demander — la session attend une réponse dans IArPol avant chaque action "
+"sensible.\\n• Refuser — l'agent peut lire et raisonner, mais chaque action "
+"est refusée."
 
 #. module: ai_agent_session
 #: model_terms:ir.ui.view,arch_db:ai_agent_session.ai_agent_session_wizard_view_form
