@@ -43,13 +43,13 @@
                 >
                     <field name="mcp_allow_external_chatter_messages" />
                 </setting>
+                <field name="mcp_reconcile_available" invisible="1" />
                 <setting
                     id="mcp_reconcile_company_ids_setting"
                     title="Companies whose bank statement lines can be reconciled through MCP. Empty: none. The user must also be a Bookkeeper and have Allow Method Calls on the model account.bank.statement.line."
                     help="Companies where bank lines can be reconciled through MCP (empty: none)"
                     invisible="not mcp_reconcile_available"
                 >
-                    <field name="mcp_reconcile_available" invisible="1" />
                     <field name="mcp_reconcile_company_ids" widget="many2many_tags" options="{'no_create': True}" />
                 </setting>
             </xpath>

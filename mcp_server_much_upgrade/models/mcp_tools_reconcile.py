@@ -44,7 +44,7 @@ class McpToolsReconcile(models.AbstractModel):
         meta["description"] += RECONCILE_DESCRIPTION
         return {**index, "call_model_method": meta}
 
-    # Sans décorateur ``mcp_tool`` : l'outil garde son nom, son schéma, ses annotations
+    # Sans décorateur ``mcp_tool`` : l'outil garde son nom, son schéma, ses options
     @api.model
     def call_model_method(self, model, method, record_ids=None, args=None, kwargs=None):
         if (
