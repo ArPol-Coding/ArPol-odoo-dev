@@ -94,6 +94,31 @@ term": "translated term"}}``; ``get_record_translations`` returns the terms
   calling user. ``allow_method_calls`` is not needed and does not open
   ``update_field_translations`` in ``call_model_method``: only these two tools do.
 
+Bank reconciliation
+===================
+
+With the Odoo Enterprise accounting application, the existing ``call_model_method`` tool
+accepts one more operation, which calls the private native reconciliation internally:
+
+* model ``account.bank.statement.line``, method ``mcp_reconcile``, ``record_ids`` with
+  **one** bank statement line, ``kwargs`` ``{"move_line_ids": [journal item ids]}``.
+
+Access: *Allow Method Calls* on ``account.bank.statement.line``, the **Bookkeeper** group
+and a company listed in **Bank Reconciliation Companies** (Settings > MCP Server, empty by
+default: every call is refused).
+
+The line must be posted and not reconciled. The journal items must be open receivable or
+payable lines of posted invoices, with the same company, partner and currency, in the
+direction of the bank line, and their open amounts must add up **exactly** to its amount.
+Partial payments, discounts and exchange differences are refused. A refusal is an error
+that gives the reason, and nothing is written. A success is logged as an internal note on
+the bank entry.
+
+*Allow Method Calls* also opens the other public methods of the model, such as
+``action_undo_reconciliation``, which do not go through these checks. Without the
+Enterprise accounting application the tool is unchanged. All other calls are passed on
+unchanged to the add-on.
+
 Credits
 =======
 

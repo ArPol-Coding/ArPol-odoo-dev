@@ -1,6 +1,6 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
-from .mcp_enabled_model import PARAM_PREFIX
+from .mcp_enabled_model import PARAM_PREFIX, RECONCILE_COMPANIES_KEY
 
 # Champ du formulaire -> clé du paramètre système (préfixe du module)
 UPGRADE_PARAMS = {
@@ -53,6 +53,33 @@ class ResConfigSettings(models.TransientModel):
         "read inline (text and images).",
     )
 
+    mcp_reconcile_available = fields.Boolean(
+        compute="_compute_mcp_reconcile_available",
+    )
+    mcp_reconcile_company_ids = fields.Many2many(
+        "res.company",
+        "mcp_config_settings_reconcile_company_rel",
+        string="Bank Reconciliation Companies",
+        help="Companies whose bank statement lines can be reconciled through MCP "
+        "(operation mcp_reconcile of the call_model_method tool). Empty: none. The "
+        "user must also be a Bookkeeper and have Allow Method Calls on the model "
+        "account.bank.statement.line.",
+    )
+
+    @api.depends("company_id")
+    def _compute_mcp_reconcile_available(self):
+        available = self.env["mcp.mixin"]._mcp_reconcile_available()
+        for settings in self:
+            settings.mcp_reconcile_available = available
+
+    @api.model
+    def get_values(self):
+        res = super().get_values()
+        company_ids = self.env["mcp.enabled.model"].sudo()._mcp_reconcile_company_ids()
+        companies = self.env["res.company"].browse(company_ids).exists()
+        res["mcp_reconcile_company_ids"] = [fields.Command.set(companies.ids)]
+        return res
+
     def set_values(self):
         res = super().set_values()
         # Un booléen faux supprimerait le paramètre et le lecteur reprendrait sa valeur
@@ -60,5 +87,11 @@ class ResConfigSettings(models.TransientModel):
         params = self.env["ir.config_parameter"].sudo()
         for field_name, key in UPGRADE_PARAMS.items():
             params.set_param(PARAM_PREFIX + key, str(self[field_name]))
+        params.set_param(
+            PARAM_PREFIX + RECONCILE_COMPANIES_KEY,
+            ",".join(
+                str(company_id) for company_id in self.mcp_reconcile_company_ids.ids
+            ),
+        )
         self.env.registry.clear_cache()
         return res

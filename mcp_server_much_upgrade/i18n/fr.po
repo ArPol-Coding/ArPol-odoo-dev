@@ -333,3 +333,191 @@ msgstr "La traduction de « %s » doit être un texte (ou null)."
 #: code:addons/mcp_server_much_upgrade/models/mcp_tools_translation.py:0
 msgid "The translation of a term must be a string: %s"
 msgstr "La traduction d'un terme doit être un texte : %s"
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "'%s' contains the same ID several times."
+msgstr "« %s » contient plusieurs fois le même identifiant."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "'%s' must be a non-empty list of record IDs."
+msgstr "« %s » doit être une liste non vide d'identifiants."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "'kwargs' must contain 'move_line_ids' and nothing else."
+msgstr "« kwargs » doit contenir « move_line_ids » et rien d'autre."
+
+#. module: mcp_server_much_upgrade
+#: model:ir.model.fields,field_description:mcp_server_much_upgrade.field_res_config_settings__mcp_reconcile_company_ids
+msgid "Bank Reconciliation Companies"
+msgstr "Sociétés autorisées au rapprochement bancaire"
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "Bank line %(id)s reconciled through MCP by %(user)s, amount %(amount)s, with:"
+msgstr "Ligne bancaire %(id)s rapprochée par MCP par %(user)s, montant %(amount)s, avec :"
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "Bank line %(line)s reconciled with %(invoices)s."
+msgstr "Ligne bancaire %(line)s rapprochée avec %(invoices)s."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "Bank reconciliation through MCP is not allowed for the company of this line (%s). An administrator can allow it in the MCP Server settings."
+msgstr "Le rapprochement bancaire par MCP n'est pas autorisé pour la société de cette ligne (%s). Un administrateur peut l'autoriser dans les paramètres du serveur MCP."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "Bank statement line %s does not exist."
+msgstr "La ligne de relevé bancaire %s n'existe pas."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "Bank statement lines with a foreign currency are not supported."
+msgstr "Les lignes de relevé en devise étrangère ne sont pas prises en charge."
+
+#. module: mcp_server_much_upgrade
+#: model_terms:ir.ui.view,arch_db:mcp_server_much_upgrade.res_config_settings_view_form_mcp_much_upgrade
+msgid "Companies where bank lines can be reconciled through MCP (empty: none)"
+msgstr "Sociétés dont les lignes bancaires peuvent être rapprochées par MCP (vide : aucune)"
+
+#. module: mcp_server_much_upgrade
+#: model:ir.model.fields,help:mcp_server_much_upgrade.field_res_config_settings__mcp_reconcile_company_ids
+msgid "Companies whose bank statement lines can be reconciled through MCP (operation mcp_reconcile of the call_model_method tool). Empty: none. The user must also be a Bookkeeper and have Allow Method Calls on the model account.bank.statement.line."
+msgstr "Sociétés dont les lignes de relevé bancaire peuvent être rapprochées par MCP (opération mcp_reconcile de l'outil call_model_method). Vide : aucune. L'utilisateur doit aussi être comptable et avoir l'appel de méthodes autorisé sur le modèle account.bank.statement.line."
+
+#. module: mcp_server_much_upgrade
+#: model_terms:ir.ui.view,arch_db:mcp_server_much_upgrade.res_config_settings_view_form_mcp_much_upgrade
+msgid "Companies whose bank statement lines can be reconciled through MCP. Empty: none. The user must also be a Bookkeeper and have Allow Method Calls on the model account.bank.statement.line."
+msgstr "Sociétés dont les lignes de relevé bancaire peuvent être rapprochées par MCP. Vide : aucune. L'utilisateur doit aussi être comptable et avoir l'appel de méthodes autorisé sur le modèle account.bank.statement.line."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "Journal item %(id)s (%(entry)s): %(reason)s"
+msgstr "Écriture %(id)s (%(entry)s) : %(reason)s"
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "Journal items not found: %s."
+msgstr "Lignes d'écriture introuvables : %s."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "Method calls are not enabled for model '%s' via MCP."
+msgstr "L'appel de méthodes par MCP n'est pas autorisé pour le modèle « %s »."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "Odoo did not fully reconcile the line: nothing was written."
+msgstr "Odoo n'a pas entièrement rapproché la ligne : rien n'a été enregistré."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "Odoo would add a difference (discount, exchange rate or open balance) to this reconciliation: do it in Odoo."
+msgstr "Odoo ajouterait un écart (escompte, change ou reste) à ce rapprochement : faites-le dans Odoo."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "Only accountants (group Bookkeeper) can reconcile bank lines."
+msgstr "Seuls les comptables (groupe Bookkeeper) peuvent rapprocher des lignes bancaires."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "Pass the journal items in 'kwargs': {'move_line_ids': [ids]}."
+msgstr "Passez les lignes d'écriture dans « kwargs » : {'move_line_ids': [ids]}."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "Reconcile one bank statement line per call (%s given)."
+msgstr "Rapprochez une seule ligne de relevé par appel (%s reçues)."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "The amount of the bank statement line is zero."
+msgstr "Le montant de la ligne de relevé est nul."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "The bank statement line is already reconciled."
+msgstr "La ligne de relevé est déjà rapprochée."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "The entry of the bank statement line is not posted."
+msgstr "L'écriture de la ligne de relevé n'est pas validée."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "The invoices must all have the same partner."
+msgstr "Les factures doivent toutes avoir le même partenaire."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "The journal items must belong to the company of the bank line."
+msgstr "Les lignes d'écriture doivent appartenir à la société de la ligne bancaire."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "The open amount of the invoices (%(total)s) is not equal to the amount of the bank line (%(amount)s)."
+msgstr "Le solde ouvert des factures (%(total)s) n'est pas égal au montant de la ligne bancaire (%(amount)s)."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "The partner of the invoices is not the partner of the bank line."
+msgstr "Le partenaire des factures n'est pas celui de la ligne bancaire."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "it is already paid or reconciled."
+msgstr "elle est déjà payée ou lettrée."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "it is not the receivable or payable line of an invoice."
+msgstr "ce n'est pas la ligne client ou fournisseur d'une facture."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "its currency is not the currency of the bank line."
+msgstr "sa devise n'est pas celle de la ligne bancaire."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "its direction does not match the bank line."
+msgstr "son sens ne correspond pas à celui de la ligne bancaire."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "the invoice is not posted."
+msgstr "la facture n'est pas validée."

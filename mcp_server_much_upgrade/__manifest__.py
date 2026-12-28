@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 {
     "name": "MCP Server – Security and Access Upgrade",
-    "version": "18.0.1.2.0",
+    "version": "18.0.1.4.0",
     "summary": "Hardened defaults and read-by-default model access for MCP Server",
     "description": """
 MCP Server – Security and Access Upgrade
@@ -24,6 +24,9 @@ modifying it:
 * translation tools: get_record_translations and update_record_translations wrap the
   native Odoo translation methods, follow the read and write rights of the model and
   never write the source language;
+* bank reconciliation (Odoo Enterprise accounting only): call_model_method accepts the
+  operation mcp_reconcile on bank statement lines, which matches one line with open
+  invoices of the same amount, in the companies allowed in the settings;
 * models holding secrets or credentials are blocked at installation.
 """,
     "author": "ArPol",

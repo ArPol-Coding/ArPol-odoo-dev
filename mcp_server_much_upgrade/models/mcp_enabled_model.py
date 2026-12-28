@@ -3,6 +3,7 @@ from odoo.exceptions import ValidationError
 
 PARAM_PREFIX = "mcp_server_much_upgrade."
 SEEDED_PARAM = PARAM_PREFIX + "seeded_blocked_models"
+RECONCILE_COMPANIES_KEY = "reconcile_company_ids"
 OPERATIONS = ("read", "create", "write", "unlink")
 
 # Modèles qui contiennent des secrets, des identifiants ou des jetons : bloqués à
@@ -317,3 +318,15 @@ class McpEnabledModel(models.Model):
     @tools.ormcache()
     def _mcp_download_links_allowed(self):
         return self._mcp_bool_param("allow_attachment_download_links", True)
+
+    @api.model
+    @tools.ormcache()
+    def _mcp_reconcile_company_ids(self):
+        """Sociétés où le rapprochement par MCP est permis ; aucune par défaut."""
+        value = (
+            self.env["ir.config_parameter"]
+            .sudo()
+            .get_param(PARAM_PREFIX + RECONCILE_COMPANIES_KEY)
+        )
+        parts = [part.strip() for part in (value or "").split(",")]
+        return tuple(int(part) for part in parts if part.isdecimal())
