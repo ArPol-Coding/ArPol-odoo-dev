@@ -23,7 +23,7 @@
                                 <p t-attf-class="#{'text-muted' if card['name'] else 'h3'}">
                                     <t t-out="card['min_qty']"/> <t t-out="card['uom_name']"/>
                                 </p>
-                                <p class="h2 fw-bold mb-1" t-out="card['unit_price']" t-options="money"/>
+                                <p class="h3 fw-bold text-nowrap mb-1" t-out="card['unit_price']" t-options="money"/>
                                 <p class="small text-muted mb-0">
                                     each
                                     <t t-if="card['piece_price']">

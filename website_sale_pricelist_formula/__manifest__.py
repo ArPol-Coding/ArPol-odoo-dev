@@ -12,7 +12,19 @@
     "data": [
         "views/product_pricelist_views.xml",
         "views/templates.xml",
+        "views/snippets.xml",
     ],
+    "assets": {
+        "web.assets_frontend": [
+            "website_sale_pricelist_formula/static/src/snippets/s_pricelist_formula/tiers.js",
+            "website_sale_pricelist_formula/static/src/snippets/s_pricelist_formula/000.js",
+            "website_sale_pricelist_formula/static/src/snippets/s_pricelist_formula/000.scss",
+        ],
+        "website.assets_wysiwyg": [
+            "website_sale_pricelist_formula/static/src/snippets/s_pricelist_formula/options.js",
+            "website_sale_pricelist_formula/static/src/snippets/s_pricelist_formula/options.scss",
+        ],
+    },
     "installable": True,
     "application": False,
     "license": "AGPL-3",

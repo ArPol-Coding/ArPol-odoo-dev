@@ -1,0 +1,22 @@
+.s_pricelist_formula {
+    .s_pricelist_formula_card {
+        transition: transform .15s, box-shadow .15s;
+
+        &:hover {
+            transform: translateY(-3px);
+            box-shadow: $box-shadow !important;
+        }
+
+        &.s_pricelist_formula_open {
+            border: 2px solid map-get($theme-colors, 'primary') !important;
+        }
+    }
+
+    .s_pricelist_formula_description {
+        white-space: pre-line;
+    }
+
+    .s_pricelist_formula_qty {
+        max-width: 5rem;
+    }
+}

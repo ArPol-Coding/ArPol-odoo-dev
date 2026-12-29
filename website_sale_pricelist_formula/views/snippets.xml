@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="s_pricelist_formula" name="Purchase Formulas">
+        <section class="s_pricelist_formula pt48 pb48" data-products="[]">
+            <div class="container">
+                <div class="s_pricelist_formula_cards">
+                    <!-- Exemple visible seulement dans la fenêtre d'ajout de blocs. -->
+                    <div class="s_dialog_preview row g-4 justify-content-center">
+                        <div t-foreach="[('Solo', 1), ('Starter', 8), ('Practice', 15)]" t-as="sample" class="col-4">
+                            <div class="card text-center shadow-sm">
+                                <div class="card-body">
+                                    <h3 t-out="sample[0]"/>
+                                    <p class="text-muted" t-out="sample[1]"/>
+                                    <div class="btn btn-primary w-100"><i class="fa fa-shopping-cart"/></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <template id="snippets" inherit_id="website.snippets" name="Purchase formula snippet">
+        <xpath expr="//t[@t-snippet='website_sale.s_dynamic_snippet_products']" position="after">
+            <t t-snippet="website_sale_pricelist_formula.s_pricelist_formula" string="Purchase Formulas" group="products">
+                <keywords>pricelist, pack, plan, tier, volume</keywords>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="s_pricelist_formula_options" inherit_id="website.snippet_options" name="Purchase formula options">
+        <xpath expr="." position="inside">
+            <div data-js="PricelistFormula" data-selector=".s_pricelist_formula">
+                <we-product-sequence string="Products"
+                    data-name="formula_products_opt"
+                    data-model="product.template"
+                    data-domain='[["sale_ok", "=", true]]'
+                    data-fakem2m="true"
+                    data-set-products=""
+                    data-no-preview="true"/>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>
