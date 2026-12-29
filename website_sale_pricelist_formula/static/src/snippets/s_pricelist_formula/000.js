@@ -8,6 +8,10 @@ import { closestScrollableY } from "@web/core/utils/scrolling";
 import { computeTier, parseQuantity } from "./tiers";
 
 const SLIDE_DURATION = 250;
+// Durée pendant laquelle le sélecteur est maintenu : le menu du thème finit alors de s'effacer.
+const HOLD_DURATION = 1000;
+// Un geste du visiteur reprend la main sur le défilement.
+const HOLD_STOP_EVENTS = ["touchstart", "wheel", "keydown", "mousedown"];
 
 const PricelistFormula = publicWidget.Widget.extend({
     selector: ".s_pricelist_formula",
@@ -54,6 +58,7 @@ const PricelistFormula = publicWidget.Widget.extend({
      */
     destroy() {
         this._finishSlide();
+        this._releaseSelector();
         // Les cartes ne doivent jamais être enregistrées dans la page.
         this._withoutHistory(() => {
             this._getArea()?.replaceChildren();
@@ -152,6 +157,7 @@ const PricelistFormula = publicWidget.Widget.extend({
         const cardEls = this._getProductCards(cardEl);
         const { tiers, referencePrice, hasSaving, decimals } = cardEl.dataset;
         this._finishSlide();
+        this._releaseSelector();
         const fromRect = cardEl.classList.contains("s_pricelist_formula_open")
             ? cardEl.querySelector(".s_pricelist_formula_qty").getBoundingClientRect()
             : null;
@@ -205,6 +211,7 @@ const PricelistFormula = publicWidget.Widget.extend({
             const scrolledRect = inputEl.getBoundingClientRect();
             shift = toRect.top - scrolledRect.top;
             toRect = scrolledRect;
+            this._holdSelector(inputEl, scroller, toRect.top);
         }
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             return;
@@ -234,6 +241,59 @@ const PricelistFormula = publicWidget.Widget.extend({
         };
         apply(0);
         this.slide = { apply, frame: requestAnimationFrame(step) };
+    },
+    /**
+     * Certains menus s'effacent au défilement et la page remonte d'autant, un instant plus tard :
+     * le défilement est alors corrigé pour que le sélecteur ne bouge pas.
+     *
+     * @private
+     * @param {HTMLElement} inputEl champ de quantité de la carte ouverte
+     * @param {Element} scroller élément qui défile
+     * @param {number} top position à conserver dans la fenêtre
+     */
+    _holdSelector(inputEl, scroller, top) {
+        const hold = { frame: null };
+        hold.stop = () => this._releaseSelector();
+        for (const name of HOLD_STOP_EVENTS) {
+            window.addEventListener(name, hold.stop, { capture: true, passive: true });
+        }
+        const startTime = performance.now();
+        const correct = () => {
+            const drift = inputEl.getBoundingClientRect().top - top;
+            if (Math.abs(drift) >= 1) {
+                scroller.scrollTo({ top: scroller.scrollTop + drift, behavior: "instant" });
+            }
+        };
+        // Le menu modifie le style de la page : corriger avant qu'elle soit redessinée.
+        hold.observer = new MutationObserver(correct);
+        const mainEl = this.el.closest("main");
+        if (mainEl) {
+            hold.observer.observe(mainEl, { attributeFilter: ["style"] });
+        }
+        const step = () => {
+            correct();
+            if (performance.now() - startTime < HOLD_DURATION) {
+                hold.frame = requestAnimationFrame(step);
+            } else {
+                this._releaseSelector();
+            }
+        };
+        hold.frame = requestAnimationFrame(step);
+        this.hold = hold;
+    },
+    /**
+     * @private
+     */
+    _releaseSelector() {
+        if (!this.hold) {
+            return;
+        }
+        cancelAnimationFrame(this.hold.frame);
+        this.hold.observer.disconnect();
+        for (const name of HOLD_STOP_EVENTS) {
+            window.removeEventListener(name, this.hold.stop, { capture: true });
+        }
+        this.hold = null;
     },
     /**
      * Termine d'un coup un glissement en cours, avant de mesurer ou de retirer les cartes.

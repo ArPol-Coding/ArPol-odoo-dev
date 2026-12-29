@@ -3,7 +3,7 @@
 
 {
     "name": "Website Sale Pricelist Formulas",
-    "version": "18.0.1.1.1",
+    "version": "18.0.1.1.2",
     "category": "Website",
     "summary": "Website block showing one purchase card per pricelist line of the selected products",
     "author": "Armand Polmard",
