@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="product_pricelist_item_form_view" model="ir.ui.view">
+        <field name="name">product.pricelist.item.form.formula</field>
+        <field name="model">product.pricelist.item</field>
+        <field name="inherit_id" ref="product.product_pricelist_item_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='pricelist_rule_base']" position="before">
+                <group string="Website Card" name="pricelist_rule_formula"
+                       invisible="applied_on not in ('0_product_variant', '1_product')">
+                    <group>
+                        <field name="formula_name" placeholder="e.g. Starter"/>
+                        <field name="formula_highlight"/>
+                        <field name="formula_description" placeholder="What does the pack contain?"/>
+                    </group>
+                    <group>
+                        <field name="formula_image" widget="image" options="{'size': [128, 128]}"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_pricelist_item_tree_view" model="ir.ui.view">
+        <field name="name">product.pricelist.item.list.formula</field>
+        <field name="model">product.pricelist.item</field>
+        <field name="inherit_id" ref="product.product_pricelist_item_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="min_quantity" position="after">
+                <field name="formula_name" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="product_pricelist_item_tree_view_from_product" model="ir.ui.view">
+        <field name="name">product.pricelist.item.list.from.product.formula</field>
+        <field name="model">product.pricelist.item</field>
+        <field name="inherit_id" ref="product.product_pricelist_item_tree_view_from_product"/>
+        <field name="arch" type="xml">
+            <field name="min_quantity" position="after">
+                <field name="formula_name" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="product_pricelist_view" model="ir.ui.view">
+        <field name="name">product.pricelist.form.formula</field>
+        <field name="model">product.pricelist</field>
+        <field name="inherit_id" ref="product.product_pricelist_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='item_ids']/list/field[@name='min_quantity']" position="after">
+                <field name="formula_name" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

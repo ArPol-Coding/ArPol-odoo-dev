@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="formula_cards" name="Purchase Formula Cards">
+        <div class="row g-4 justify-content-center align-items-start">
+            <t t-foreach="cards" t-as="card">
+                <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': card['currency']}"/>
+                <div class="col-lg-3 col-md-6">
+                    <div t-attf-class="s_pricelist_formula_card card text-center shadow-sm #{'border-primary' if card['highlight'] else ''}"
+                         t-att-data-product-tmpl-id="card['product_tmpl_id']"
+                         t-att-data-min-qty="card['min_qty']"
+                         t-att-data-reference-price="card['reference_price']"
+                         t-att-data-has-saving="'1' if card['has_saving'] else None"
+                         t-att-data-tiers="json.dumps(card['tiers'])"
+                         t-att-data-total="card['total']"
+                         t-att-data-decimals="card['currency'].decimal_places">
+                        <div class="s_pricelist_formula_head" role="button" tabindex="0" aria-expanded="false">
+                            <div t-if="card['highlight']" class="card-header bg-primary text-white">Most popular</div>
+                            <img class="card-img-top img-fluid p-3" loading="lazy"
+                                 t-att-src="card['image_url']" t-att-alt="card['name']"/>
+                            <div class="card-body">
+                                <h3 t-if="card['name']" t-out="card['name']"/>
+                                <p t-attf-class="#{'text-muted' if card['name'] else 'h3'}">
+                                    <t t-out="card['min_qty']"/> <t t-out="card['uom_name']"/>
+                                </p>
+                                <p class="h2 fw-bold mb-1" t-out="card['unit_price']" t-options="money"/>
+                                <p class="small text-muted mb-0">
+                                    each
+                                    <t t-if="card['piece_price']">
+                                        (<span t-out="card['piece_price']" t-options="money"/> per piece)
+                                    </t>
+                                </p>
+                                <p t-if="card['description']" class="s_pricelist_formula_description small mt-3 mb-0"
+                                   t-out="card['description']"/>
+                            </div>
+                        </div>
+                        <form action="/shop/cart/update" method="post"
+                              class="s_pricelist_formula_form d-none border-top p-3">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="product_id" t-att-value="card['product_id']"/>
+                            <div class="input-group d-inline-flex w-auto mb-3">
+                                <button type="button" class="btn btn-link s_pricelist_formula_minus" aria-label="Remove one" title="Remove one"><i class="fa fa-minus"/></button>
+                                <input type="text" inputmode="numeric" name="add_qty" aria-label="Quantity"
+                                       class="form-control text-center s_pricelist_formula_qty"
+                                       t-att-value="card['default_qty']" t-att-data-default="card['default_qty']"/>
+                                <button type="button" class="btn btn-link s_pricelist_formula_plus" aria-label="Add one" title="Add one"><i class="fa fa-plus"/></button>
+                            </div>
+                            <p class="mb-1" aria-live="polite">Total:
+                                <strong class="s_pricelist_formula_total" t-out="card['total']" t-options="money"/>
+                            </p>
+                            <p t-attf-class="s_pricelist_formula_saving text-success #{'' if card['saving'] else 'd-none'}">You save
+                                <strong t-out="card['saving']" t-options="money"/>
+                            </p>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fa fa-shopping-cart me-2"/>Add to cart
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </template>
+
+</odoo>
