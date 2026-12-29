@@ -181,7 +181,7 @@ msgstr ""
 
 #. module: website_sale_pricelist_formula
 #: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.formula_cards
-msgid "per piece)"
+msgid "per piece"
 msgstr ""
 
 #. module: website_sale_pricelist_formula

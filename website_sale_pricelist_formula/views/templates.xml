@@ -26,9 +26,9 @@
                                 <p class="h3 fw-bold text-nowrap mb-1" t-out="card['unit_price']" t-options="money"/>
                                 <p class="small text-muted mb-0">
                                     each
-                                    <t t-if="card['piece_price']">
-                                        (<span t-out="card['piece_price']" t-options="money"/> per piece)
-                                    </t>
+                                </p>
+                                <p t-if="card['piece_price']" class="small text-muted mb-0">
+                                    <span t-out="card['piece_price']" t-options="money"/> per piece
                                 </p>
                                 <p t-if="card['description']" class="s_pricelist_formula_description small mt-3 mb-0"
                                    t-out="card['description']"/>

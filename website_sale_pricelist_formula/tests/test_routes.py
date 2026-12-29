@@ -107,3 +107,15 @@ class TestFormulaRoutes(FormulaCase, HttpCase):
         order = self._add_to_cart(card, 1)
         self.assertEqual(order.currency_id, self.usd)
         self.assertEqual(order.amount_untaxed, float(card.get("data-total")))
+
+    def test_cards_translated(self):
+        self.env["res.lang"]._activate_lang("fr_FR")
+        self.env["ir.module.module"].search(
+            [("name", "=", "website_sale_pricelist_formula")]
+        )._update_translations(["fr_FR"])
+        self.website.language_ids += self.env.ref("base.lang_fr")
+        self.line_a1.with_context(lang="fr_FR").formula_name = "Unité"
+        self.opener.cookies["frontend_lang"] = "fr_FR"
+        result = self._render(self._entries(self.product_a))["html"]
+        for text in ("Unité", "Ajouter au panier", "Vous économisez", "Le plus choisi"):
+            self.assertIn(text, result)
