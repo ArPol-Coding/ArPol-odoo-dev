@@ -1,0 +1,45 @@
+.s_pricelist_formula {
+    // Le défilement est piloté par le widget : l'ancrage automatique du navigateur le fausserait.
+    overflow-anchor: none;
+
+    .s_pricelist_formula_card {
+        transition: transform .15s, box-shadow .15s;
+
+        // Pas de soulèvement au toucher ni sur la carte ouverte : le sélecteur ne doit pas bouger.
+        @media (hover: hover) {
+            &:hover:not(.s_pricelist_formula_open) {
+                transform: translateY(-3px);
+                box-shadow: $box-shadow !important;
+            }
+        }
+
+        &.s_pricelist_formula_open {
+            border: 2px solid map-get($theme-colors, 'primary') !important;
+        }
+    }
+
+    // Pendant le glissement, le sélecteur passe au-dessus des cartes qui défilent derrière lui.
+    .s_pricelist_formula_sliding {
+        overflow: visible;
+
+        .s_pricelist_formula_form {
+            position: relative;
+            z-index: 2;
+            background-color: $card-bg;
+        }
+    }
+
+    // Place réservée avant le chargement : une image tardive ne doit pas déplacer le sélecteur.
+    .card-img-top {
+        aspect-ratio: 4 / 3;
+        object-fit: contain;
+    }
+
+    .s_pricelist_formula_description {
+        white-space: pre-line;
+    }
+
+    .s_pricelist_formula_qty {
+        max-width: 5rem;
+    }
+}

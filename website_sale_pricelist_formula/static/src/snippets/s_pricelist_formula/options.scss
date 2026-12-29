@@ -1,0 +1,20 @@
+// Rang affiché devant chaque produit de la séquence.
+we-product-sequence {
+    table {
+        counter-reset: product-sequence;
+    }
+
+    tr {
+        counter-increment: product-sequence;
+    }
+
+    .o_we_list_record_name {
+        display: flex;
+        align-items: center;
+
+        &::before {
+            content: counter(product-sequence) ".";
+            margin-right: 4px;
+        }
+    }
+}

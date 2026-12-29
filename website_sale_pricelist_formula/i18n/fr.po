@@ -1,0 +1,223 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* website_sale_pricelist_formula
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-29 08:44+0000\n"
+"PO-Revision-Date: 2026-12-29 08:44+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.formula_cards
+msgid "<i class=\"fa fa-shopping-cart me-2\"/>Add to cart"
+msgstr "<i class=\"fa fa-shopping-cart me-2\"/>Ajouter au panier"
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.formula_cards
+msgid "Add one"
+msgstr "Ajouter un"
+
+#. module: website_sale_pricelist_formula
+#: model:ir.model.fields,field_description:website_sale_pricelist_formula.field_product_pricelist_item__formula_description
+msgid "Formula Content"
+msgstr "Contenu de la formule"
+
+#. module: website_sale_pricelist_formula
+#: model:ir.model.fields,field_description:website_sale_pricelist_formula.field_product_pricelist_item__formula_image
+msgid "Formula Image"
+msgstr "Image de la formule"
+
+#. module: website_sale_pricelist_formula
+#: model:ir.model.fields,field_description:website_sale_pricelist_formula.field_product_pricelist_item__formula_name
+msgid "Formula Name"
+msgstr "Nom de la formule"
+
+#. module: website_sale_pricelist_formula
+#: model:ir.model.fields,field_description:website_sale_pricelist_formula.field_product_pricelist_item__formula_highlight
+msgid "Most Popular"
+msgstr "Le plus choisi"
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.formula_cards
+msgid "Most popular"
+msgstr "Le plus choisi"
+
+#. module: website_sale_pricelist_formula
+#: model:ir.model.fields,help:website_sale_pricelist_formula.field_product_pricelist_item__formula_name
+msgid ""
+"Name of the purchase card shown on the website for this pricelist line."
+msgstr ""
+"Nom de la carte d'achat affichée sur le site pour cette ligne de tarif."
+
+#. module: website_sale_pricelist_formula
+#: model:ir.model.fields,help:website_sale_pricelist_formula.field_product_pricelist_item__formula_image
+msgid "Picture of the purchase card. The product image is used when empty."
+msgstr "Image de la carte d'achat. À défaut, l'image du produit est utilisée."
+
+#. module: website_sale_pricelist_formula
+#: model:ir.model,name:website_sale_pricelist_formula.model_product_pricelist_item
+msgid "Pricelist Rule"
+msgstr "Règle de liste de prix"
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.s_pricelist_formula_options
+msgid "Products"
+msgstr "Produits"
+
+#. module: website_sale_pricelist_formula
+#. odoo-python
+#: code:addons/website_sale_pricelist_formula/models/website.py:0
+msgid "Products with several variants are not supported."
+msgstr "Les produits à plusieurs variantes ne sont pas pris en charge."
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.snippets
+msgid "Purchase Formulas"
+msgstr "Formules d'achat"
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.formula_cards
+msgid "Quantity"
+msgstr "Quantité"
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.formula_cards
+msgid "Remove one"
+msgstr "Retirer un"
+
+#. module: website_sale_pricelist_formula
+#. odoo-javascript
+#: code:addons/website_sale_pricelist_formula/static/src/snippets/s_pricelist_formula/000.js:0
+msgid "Select products in the block options."
+msgstr "Choisissez des produits dans les options du bloc."
+
+#. module: website_sale_pricelist_formula
+#: model:ir.model.fields,help:website_sale_pricelist_formula.field_product_pricelist_item__formula_highlight
+msgid "Show the 'Most popular' ribbon on the purchase card."
+msgstr "Affiche le bandeau « Le plus choisi » sur la carte d'achat."
+
+#. module: website_sale_pricelist_formula
+#. odoo-python
+#: code:addons/website_sale_pricelist_formula/models/website.py:0
+msgid "The price is zero in the current pricelist."
+msgstr "Le prix est nul dans la liste de prix actuelle."
+
+#. module: website_sale_pricelist_formula
+#. odoo-python
+#: code:addons/website_sale_pricelist_formula/models/website.py:0
+msgid "The product belongs to another company."
+msgstr "Le produit appartient à une autre société."
+
+#. module: website_sale_pricelist_formula
+#. odoo-python
+#: code:addons/website_sale_pricelist_formula/models/website.py:0
+msgid "The product belongs to another website."
+msgstr "Le produit appartient à un autre site web."
+
+#. module: website_sale_pricelist_formula
+#. odoo-python
+#: code:addons/website_sale_pricelist_formula/models/website.py:0
+msgid "The product cannot be sold."
+msgstr "Le produit ne peut pas être vendu."
+
+#. module: website_sale_pricelist_formula
+#. odoo-python
+#: code:addons/website_sale_pricelist_formula/models/website.py:0
+msgid "The product is not published."
+msgstr "Le produit n'est pas publié."
+
+#. module: website_sale_pricelist_formula
+#. odoo-python
+#: code:addons/website_sale_pricelist_formula/models/website.py:0
+msgid "The product no longer exists."
+msgstr "Le produit n'existe plus."
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.formula_cards
+msgid "Total:"
+msgstr "Total :"
+
+#. module: website_sale_pricelist_formula
+#: model:ir.model,name:website_sale_pricelist_formula.model_website
+msgid "Website"
+msgstr "Site web"
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.product_pricelist_item_form_view
+msgid "Website Card"
+msgstr "Carte du site web"
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.product_pricelist_item_form_view
+msgid "What does the pack contain?"
+msgstr "Que contient le pack ?"
+
+#. module: website_sale_pricelist_formula
+#: model:ir.model.fields,help:website_sale_pricelist_formula.field_product_pricelist_item__formula_description
+msgid "What the pack contains, shown on the purchase card."
+msgstr "Contenu du pack, affiché sur la carte d'achat."
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.formula_cards
+msgid "You save"
+msgstr "Vous économisez"
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.product_pricelist_item_form_view
+msgid "e.g. Starter"
+msgstr "ex. Découverte"
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.formula_cards
+msgid "each"
+msgstr "l'unité"
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.formula_cards
+msgid "per piece"
+msgstr "la pièce"
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.snippets
+msgid "pricelist, pack, plan, tier, volume"
+msgstr "liste de prix, pack, formule, palier, volume"
+
+#. module: website_sale_pricelist_formula
+#. odoo-python
+#: code:addons/website_sale_pricelist_formula/models/website.py:0
+msgid "Products that need a choice before purchase are not supported."
+msgstr "Les produits qui demandent un choix avant l'achat ne sont pas pris en charge."
+
+#. module: website_sale_pricelist_formula
+#: model:ir.model.fields,field_description:website_sale_pricelist_formula.field_uom_uom__formula_singular_name
+msgid "Singular Name"
+msgstr "Nom au singulier"
+
+#. module: website_sale_pricelist_formula
+#: model:ir.model.fields,help:website_sale_pricelist_formula.field_uom_uom__formula_singular_name
+msgid "Name used on the website when the quantity is one (e.g. 'Unit' for 'Units'). The name of the unit of measure is used when empty."
+msgstr "Nom utilisé sur le site quand la quantité vaut un (par exemple « Unité » pour « Unités »). Sans valeur, le nom de l'unité de mesure est repris."
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.product_uom_form_view
+msgid "e.g. Unit"
+msgstr "ex. Unité"
+
+#. module: website_sale_pricelist_formula
+#: model:uom.uom,formula_singular_name:uom.product_uom_unit
+msgid "Unit"
+msgstr "Unité"
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.formula_cards
+msgid "Min."
+msgstr "Min."
