@@ -30,5 +30,6 @@ Behaviour
 Limitations
 ===========
 
-* Products with several variants are not supported.
+* Products with several variants, combos and products that need an attribute choice are not
+  supported.
 * Shipping costs are not included.

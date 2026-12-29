@@ -191,3 +191,9 @@ msgstr "pro Einzelstück"
 #: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.snippets
 msgid "pricelist, pack, plan, tier, volume"
 msgstr "Preisliste, Paket, Staffel, Menge"
+
+#. module: website_sale_pricelist_formula
+#. odoo-python
+#: code:addons/website_sale_pricelist_formula/models/website.py:0
+msgid "Products that need a choice before purchase are not supported."
+msgstr "Produkte, die vor dem Kauf eine Auswahl erfordern, werden nicht unterstützt."

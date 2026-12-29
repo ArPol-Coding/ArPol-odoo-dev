@@ -3,7 +3,7 @@
 
 import math
 
-from odoo import _, models
+from odoo import _, fields, models
 
 SPECIFIC_RULES = ("0_product_variant", "1_product")
 # Quantité de calcul d'un prix unitaire TTC non arrondi (compute_all arrondit le total).
@@ -54,6 +54,13 @@ class Website(models.Model):
             return _("The product is not published.")
         if len(product.product_variant_ids) != 1:
             return _("Products with several variants are not supported.")
+        values = product.attribute_line_ids.product_template_value_ids._only_active()
+        needs_choice = any(value.is_custom for value in values) or any(
+            len(line.product_template_value_ids._only_active()) > 1
+            for line in product.attribute_line_ids
+        )
+        if product.type == "combo" or needs_choice:
+            return _("Products that need a choice before purchase are not supported.")
         return False
 
     def _get_formula_cards(self, product, pricelist):
@@ -90,26 +97,24 @@ class Website(models.Model):
 
     def _get_formula_quantities(self, variant, pricelist):
         """Quantités entières à partir desquelles le prix du produit peut changer."""
-        quantities, seen = {1}, self.env["product.pricelist"]
-        while pricelist and pricelist not in seen:
-            seen |= pricelist
-            rules = pricelist._get_applicable_rules(variant, self._get_formula_date())
+        quantities, seen, todo = {1}, self.env["product.pricelist"], pricelist
+        while todo:
+            current = todo[0]
+            seen |= current
+            rules = current._get_applicable_rules(variant, fields.Datetime.now())
             quantities |= {math.ceil(q) for q in rules.mapped("min_quantity") if q > 1}
-            pricelist = (
-                rules.filtered(lambda rule: rule.base == "pricelist").base_pricelist_id - seen
-            )[:1]
+            todo |= rules.filtered(lambda rule: rule.base == "pricelist").base_pricelist_id
+            todo -= seen
         return sorted(quantities)
 
-    def _get_formula_date(self):
-        return self.env.cr.now()
-
     def _get_formula_display_price(self, price, variant, currency):
-        """Prix unitaire hors ou toutes taxes selon le réglage du site, comme dans le panier."""
-        digits = self.env["decimal.precision"].precision_get("Product Price")
-        price = round(price + math.copysign(1e-9, price), digits)
+        """Prix unitaire hors ou toutes taxes selon le réglage du site.
+
+        Il n'est pas arrondi : le panier multiplie lui aussi le prix exact par la quantité.
+        """
         product_taxes = variant.taxes_id._filter_taxes_by_company(self.company_id)
         if not product_taxes:
-            return price
+            return round(price, 8)
         taxes = self.fiscal_position_id.sudo().map_tax(product_taxes)
         price = variant._get_tax_included_unit_price_from_price(
             price, product_taxes, product_taxes_after_fp=taxes
@@ -119,7 +124,7 @@ class Website(models.Model):
             price, currency, TAX_PRECISION_QTY, variant, self.env.user.partner_id
         )
         total = amounts["total_excluded" if tax_excluded else "total_included"]
-        return round(total / TAX_PRECISION_QTY, 6)
+        return round(total / TAX_PRECISION_QTY, 8)
 
     def _prepare_formula_card(
         self, product, rule, quantity, price, reference_price, currency, tiers

@@ -140,9 +140,9 @@ class TestFormulaCards(FormulaCase, TransactionCase):
         pricelist = self._create_pricelist("Formulas USD", self.usd)
         self._create_line(self.product_a, 36, 35.0, pricelist=pricelist)
         [card] = self._block(self.product_a, pricelist=pricelist)["cards"]
-        self.assertEqual(card["reference_price"], 49.88)
+        self.assertEqual(card["reference_price"], 49.875)
         self.assertEqual(card["total"], 1260.0)
-        self.assertEqual(card["saving"], 535.68)
+        self.assertEqual(card["saving"], 535.5)
 
     def test_tax_included_display(self):
         tax = self.env["account.tax"].create({
@@ -187,3 +187,42 @@ class TestFormulaCards(FormulaCase, TransactionCase):
             [unpublished.id, not_sold.id, other_site.id, variants.id, deleted_id],
         )
         self.assertTrue(all(s["reason"] for s in block["skipped"]))
+
+    def test_products_needing_a_choice_skipped(self):
+        combo = self.env["product.combo"].create({
+            "name": "Combo",
+            "combo_item_ids": [Command.create({
+                "product_id": self.empty_1.product_variant_id.id,
+            })],
+        })
+        combo_product = self._create_product(
+            "Combo", 50, type="combo", combo_ids=[Command.set(combo.ids)]
+        )
+        attribute = self.env["product.attribute"].create({
+            "name": "Finish",
+            "create_variant": "no_variant",
+            "value_ids": [Command.create({"name": "Matt"}), Command.create({"name": "Gloss"})],
+        })
+        choice = self._create_product("Choice", 10, attribute_line_ids=[Command.create({
+            "attribute_id": attribute.id,
+            "value_ids": [Command.set(attribute.value_ids.ids)],
+        })])
+        self.assertEqual(len(choice.product_variant_ids), 1)
+        block = self._block(combo_product, self.product_a, choice)
+        self.assertEqual(len(block["cards"]), 3)
+        self.assertEqual(
+            [s["product_tmpl_id"] for s in block["skipped"]], [combo_product.id, choice.id]
+        )
+
+    def test_breakpoints_of_every_base_pricelist(self):
+        bases = self._create_pricelist("Base 1", self.chf), self._create_pricelist("Base 2", self.chf)
+        self._create_line(self.empty_1, 3, 9.0, pricelist=bases[0])
+        self._create_line(self.empty_1, 25, 8.0, pricelist=bases[1])
+        for min_quantity, base in zip((1, 20), bases):
+            self._create_line(
+                self.empty_1, min_quantity, 0, compute_price="formula",
+                base="pricelist", base_pricelist_id=base.id,
+            )
+        cards = self._block(self.empty_1)["cards"]
+        self.assertEqual([card["min_qty"] for card in cards], [1, 20])
+        self.assertEqual(cards[0]["tiers"], [[1, 10.0], [3, 9.0], [20, 10.0], [25, 8.0]])

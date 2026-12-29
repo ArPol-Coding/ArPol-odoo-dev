@@ -190,3 +190,9 @@ msgstr "la pièce"
 #: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.snippets
 msgid "pricelist, pack, plan, tier, volume"
 msgstr "liste de prix, pack, formule, palier, volume"
+
+#. module: website_sale_pricelist_formula
+#. odoo-python
+#: code:addons/website_sale_pricelist_formula/models/website.py:0
+msgid "Products that need a choice before purchase are not supported."
+msgstr "Les produits qui demandent un choix avant l'achat ne sont pas pris en charge."

@@ -12,6 +12,7 @@ const PricelistFormula = publicWidget.Widget.extend({
     read_events: {
         "click .s_pricelist_formula_head": "_onHeadClick",
         "keydown .s_pricelist_formula_head": "_onHeadKeydown",
+        "mousedown .s_pricelist_formula_form button": "_onButtonMousedown",
         "click .s_pricelist_formula_minus": "_onStepClick",
         "click .s_pricelist_formula_plus": "_onStepClick",
         "change .s_pricelist_formula_qty": "_onQuantityChange",
@@ -31,7 +32,11 @@ const PricelistFormula = publicWidget.Widget.extend({
         }
         this.block = { html: "", skipped: [] };
         if (products.length) {
-            this.block = await rpc("/shop/formulas/render", { products });
+            try {
+                this.block = await rpc("/shop/formulas/render", { products });
+            } catch {
+                // Route injoignable : le visiteur ne doit pas voir un bloc vide.
+            }
         }
     },
     /**
@@ -138,6 +143,8 @@ const PricelistFormula = publicWidget.Widget.extend({
      */
     _applyQuantity(cardEl, value) {
         const quantity = parseQuantity(value);
+        const focusedClass = [...(cardEl.contains(document.activeElement)
+            ? document.activeElement.classList : [])].find((c) => c.startsWith("s_pricelist_"));
         const cardEls = this._getProductCards(cardEl);
         const { tiers, referencePrice, hasSaving, decimals } = cardEl.dataset;
         const tier = computeTier(
@@ -158,7 +165,11 @@ const PricelistFormula = publicWidget.Widget.extend({
         savingEl.classList.toggle("d-none", !tier.saving);
         targetEl.querySelector("[type=submit]").disabled = !(tier.unitPrice > 0);
         this._openCard(targetEl);
-        return targetEl;
+        if (targetEl !== cardEl && focusedClass && focusedClass !== "s_pricelist_formula_head") {
+            // La carte quittée est masquée : le focus passe au même bouton de la nouvelle carte.
+            targetEl.querySelector(`.${focusedClass}`).focus();
+        }
+        return tier;
     },
     /**
      * @private
@@ -193,6 +204,15 @@ const PricelistFormula = publicWidget.Widget.extend({
         }
     },
     /**
+     * Garde le focus dans le champ de quantité : le quitter changerait de carte, et le bouton
+     * disparaîtrait sous le curseur avant le clic.
+     *
+     * @private
+     */
+    _onButtonMousedown(ev) {
+        ev.preventDefault();
+    },
+    /**
      * @private
      */
     _onStepClick(ev) {
@@ -219,9 +239,13 @@ const PricelistFormula = publicWidget.Widget.extend({
             ev.preventDefault();
             return;
         }
-        // Normalise une quantité saisie et validée sans quitter le champ.
+        // La quantité peut être validée sans quitter le champ : elle n'est pas encore appliquée.
         const inputEl = ev.currentTarget.querySelector(".s_pricelist_formula_qty");
+        const cardEl = ev.currentTarget.closest(".s_pricelist_formula_card");
         inputEl.value = parseQuantity(inputEl.value);
+        if (!(this._applyQuantity(cardEl, inputEl.value).unitPrice > 0)) {
+            ev.preventDefault();
+        }
     },
 });
 

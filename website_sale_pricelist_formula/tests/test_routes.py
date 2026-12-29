@@ -100,13 +100,34 @@ class TestFormulaRoutes(FormulaCase, HttpCase):
         self.assertEqual(order.amount_total, float(card.get("data-total")))
 
     def test_cart_matches_fallback_converted(self):
+        # Fiche en CHF, liste en USD, taux non rond : la conversion a vraiment lieu.
+        self.env.company.currency_id = self.chf
+        self.env["product.template"].invalidate_model(["currency_id"])
+        self.env["res.currency.rate"].search([("currency_id", "=", self.usd.id)]).unlink()
+        self.env["res.currency.rate"].create({
+            "currency_id": self.usd.id, "company_id": self.env.company.id,
+            "name": "2020-01-01", "rate": 1.1767336,
+        })
         pricelist = self._create_pricelist("Formulas USD", self.usd)
+        self._create_line(self.product_a, 36, 35.0, pricelist=pricelist)
         self.pricelist.active = False
         self.website.user_id.partner_id.property_product_pricelist = pricelist
-        [card] = self._cards(self._render(self._entries(self.empty_1)))
-        order = self._add_to_cart(card, 1)
+        [card] = self._cards(self._render(self._entries(self.product_a)))
+        order = self._add_to_cart(card, 8)
         self.assertEqual(order.currency_id, self.usd)
-        self.assertEqual(order.amount_untaxed, float(card.get("data-total")))
+        unit_price = json.loads(card.get("data-tiers"))[0][1]
+        self.assertEqual(order.amount_untaxed, self.usd.round(8 * unit_price))
+        self.assertEqual(order.amount_untaxed, 375.61)
+
+    def test_cart_matches_percentage_rule(self):
+        self._create_line(
+            self.empty_1, 8, 0, compute_price="percentage", percent_price=15
+        )
+        self.empty_1.list_price = 39.90
+        [card] = self._cards(self._render(self._entries(self.empty_1)))
+        order = self._add_to_cart(card, 8)
+        self.assertEqual(order.amount_untaxed, 271.32)
+        self.assertEqual(float(card.get("data-total")), 271.32)
 
     def test_cards_translated(self):
         self.env["res.lang"]._activate_lang("fr_FR")
