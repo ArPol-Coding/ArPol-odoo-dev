@@ -140,3 +140,25 @@ class TestFormulaRoutes(FormulaCase, HttpCase):
         result = self._render(self._entries(self.product_a))["html"]
         for text in ("Unité", "Ajouter au panier", "Vous économisez", "Le plus choisi"):
             self.assertIn(text, result)
+
+    def _min_labels(self):
+        cards = self._cards(self._render(self._entries(self.product_a)))
+        return [
+            " ".join(card.xpath(".//*[hasclass('s_pricelist_formula_min')]")[0]
+                     .text_content().split())
+            for card in cards
+        ]
+
+    def test_min_label(self):
+        self.assertEqual(self._min_labels(), ["Min. 1 Unit", "Min. 8 Units", "Min. 15 Units"])
+
+    def test_min_label_translated(self):
+        self.env["res.lang"]._activate_lang("fr_FR")
+        self.env["ir.module.module"].search(
+            [("name", "in", ["uom", "website_sale_pricelist_formula"])]
+        )._update_translations(["fr_FR"])
+        self.website.language_ids += self.env.ref("base.lang_fr")
+        # Le pluriel est le nom de l'unité ; la traduction d'Odoo (« Unité(s) ») est remplacée.
+        self.env.ref("uom.product_uom_unit").with_context(lang="fr_FR").name = "Unités"
+        self.opener.cookies["frontend_lang"] = "fr_FR"
+        self.assertEqual(self._min_labels(), ["Min. 1 Unité", "Min. 8 Unités", "Min. 15 Unités"])

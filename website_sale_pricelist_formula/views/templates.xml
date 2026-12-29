@@ -20,8 +20,8 @@
                                  t-att-src="card['image_url']" t-att-alt="card['name']"/>
                             <div class="card-body">
                                 <h3 t-if="card['name']" t-out="card['name']"/>
-                                <p t-attf-class="#{'text-muted' if card['name'] else 'h3'}">
-                                    <t t-out="card['min_qty']"/> <t t-out="card['uom_name']"/>
+                                <p t-attf-class="s_pricelist_formula_min #{'text-muted' if card['name'] else 'h3'}">Min.
+                                    <t t-out="card['min_qty']"/> <t t-out="card['uom_label']"/>
                                 </p>
                                 <p class="h3 fw-bold text-nowrap mb-1" t-out="card['unit_price']" t-options="money"/>
                                 <p class="small text-muted mb-0">

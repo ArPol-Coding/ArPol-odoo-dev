@@ -197,3 +197,28 @@ msgstr "Preisliste, Paket, Staffel, Menge"
 #: code:addons/website_sale_pricelist_formula/models/website.py:0
 msgid "Products that need a choice before purchase are not supported."
 msgstr "Produkte, die vor dem Kauf eine Auswahl erfordern, werden nicht unterstützt."
+
+#. module: website_sale_pricelist_formula
+#: model:ir.model.fields,field_description:website_sale_pricelist_formula.field_uom_uom__formula_singular_name
+msgid "Singular Name"
+msgstr "Name in der Einzahl"
+
+#. module: website_sale_pricelist_formula
+#: model:ir.model.fields,help:website_sale_pricelist_formula.field_uom_uom__formula_singular_name
+msgid "Name used on the website when the quantity is one (e.g. 'Unit' for 'Units'). The name of the unit of measure is used when empty."
+msgstr "Name auf der Website bei Menge eins (z. B. „Einheit“ für „Einheiten“). Ohne Angabe wird der Name der Maßeinheit verwendet."
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.product_uom_form_view
+msgid "e.g. Unit"
+msgstr "z. B. Einheit"
+
+#. module: website_sale_pricelist_formula
+#: model:uom.uom,formula_singular_name:uom.product_uom_unit
+msgid "Unit"
+msgstr "Einheit"
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.formula_cards
+msgid "Min."
+msgstr "Mind."

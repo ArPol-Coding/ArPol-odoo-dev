@@ -226,3 +226,22 @@ class TestFormulaCards(FormulaCase, TransactionCase):
         cards = self._block(self.empty_1)["cards"]
         self.assertEqual([card["min_qty"] for card in cards], [1, 20])
         self.assertEqual(cards[0]["tiers"], [[1, 10.0], [3, 9.0], [20, 10.0], [25, 8.0]])
+
+    def test_min_label_agrees_with_quantity(self):
+        cards = self._block(self.product_a)["cards"]
+        self.assertEqual([card["uom_label"] for card in cards], ["Unit", "Units", "Units"])
+
+    def test_min_label_uses_unit_of_measure(self):
+        box_uom = self.env["uom.uom"].create({
+            "name": "Boxes",
+            "formula_singular_name": "Box",
+            "category_id": self.env.ref("uom.product_uom_categ_unit").id,
+            "uom_type": "bigger",
+            "factor_inv": 36,
+        })
+        self.box.write({"uom_id": box_uom.id, "uom_po_id": box_uom.id})
+        cards = self._block(self.box)["cards"]
+        self.assertEqual([card["uom_label"] for card in cards], ["Box", "Boxes"])
+        # Sans nom au singulier renseigné, le nom de l'unité est repris.
+        box_uom.formula_singular_name = False
+        self.assertEqual(self._block(self.box)["cards"][0]["uom_label"], "Boxes")

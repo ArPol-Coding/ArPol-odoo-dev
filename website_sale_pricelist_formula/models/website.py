@@ -146,6 +146,9 @@ class Website(models.Model):
             "min_qty": quantity,
             "default_qty": quantity,
             "uom_name": product.uom_name,
+            # Nom d'unité accordé avec la quantité minimale de la carte.
+            "uom_label": (quantity == 1 and product.uom_id.formula_singular_name)
+            or product.uom_name,
             "unit_price": price,
             "reference_price": reference_price,
             "piece_price": currency.round(price / pieces) if pieces > 1 else 0,

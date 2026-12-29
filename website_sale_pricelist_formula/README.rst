@@ -22,6 +22,11 @@ Behaviour
 * A product whose price is zero, or that cannot be bought on the website, gets no card. Editors
   see the reason in the block.
 * Changing the quantity opens the card of the tier reached, among the cards of the same product.
+  The view slides to that card and the quantity selector stays within reach (no animation when the
+  visitor asks for reduced motion).
+* Cards show the minimum quantity, e.g. *Min. 1 Unit* or *Min. 8 Units*. The singular comes from
+  the *Singular Name* of the unit of measure, the plural from its name. Fill in the singular of
+  your own units (*Box* for *Boxes*) and translate both.
 * The saving compares the tier with the *Sales Price* of the product form, converted into the
   currency of the pricelist. It is hidden when it is not positive.
 * The cart price is always computed by Odoo.

@@ -196,3 +196,28 @@ msgstr "liste de prix, pack, formule, palier, volume"
 #: code:addons/website_sale_pricelist_formula/models/website.py:0
 msgid "Products that need a choice before purchase are not supported."
 msgstr "Les produits qui demandent un choix avant l'achat ne sont pas pris en charge."
+
+#. module: website_sale_pricelist_formula
+#: model:ir.model.fields,field_description:website_sale_pricelist_formula.field_uom_uom__formula_singular_name
+msgid "Singular Name"
+msgstr "Nom au singulier"
+
+#. module: website_sale_pricelist_formula
+#: model:ir.model.fields,help:website_sale_pricelist_formula.field_uom_uom__formula_singular_name
+msgid "Name used on the website when the quantity is one (e.g. 'Unit' for 'Units'). The name of the unit of measure is used when empty."
+msgstr "Nom utilisé sur le site quand la quantité vaut un (par exemple « Unité » pour « Unités »). Sans valeur, le nom de l'unité de mesure est repris."
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.product_uom_form_view
+msgid "e.g. Unit"
+msgstr "ex. Unité"
+
+#. module: website_sale_pricelist_formula
+#: model:uom.uom,formula_singular_name:uom.product_uom_unit
+msgid "Unit"
+msgstr "Unité"
+
+#. module: website_sale_pricelist_formula
+#: model_terms:ir.ui.view,arch_db:website_sale_pricelist_formula.formula_cards
+msgid "Min."
+msgstr "Min."

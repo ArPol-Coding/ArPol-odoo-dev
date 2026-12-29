@@ -4,7 +4,10 @@ import publicWidget from "@web/legacy/js/public/public_widget";
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { formatFloat } from "@web/core/utils/numbers";
+import { closestScrollableY } from "@web/core/utils/scrolling";
 import { computeTier, parseQuantity } from "./tiers";
+
+const SLIDE_DURATION = 250;
 
 const PricelistFormula = publicWidget.Widget.extend({
     selector: ".s_pricelist_formula",
@@ -50,6 +53,7 @@ const PricelistFormula = publicWidget.Widget.extend({
      * @override
      */
     destroy() {
+        this._finishSlide();
         // Les cartes ne doivent jamais être enregistrées dans la page.
         this._withoutHistory(() => {
             this._getArea()?.replaceChildren();
@@ -147,6 +151,10 @@ const PricelistFormula = publicWidget.Widget.extend({
             ? document.activeElement.classList : [])].find((c) => c.startsWith("s_pricelist_"));
         const cardEls = this._getProductCards(cardEl);
         const { tiers, referencePrice, hasSaving, decimals } = cardEl.dataset;
+        this._finishSlide();
+        const fromRect = cardEl.classList.contains("s_pricelist_formula_open")
+            ? cardEl.querySelector(".s_pricelist_formula_qty").getBoundingClientRect()
+            : null;
         const tier = computeTier(
             JSON.parse(tiers),
             cardEls.map((el) => parseInt(el.dataset.minQty)),
@@ -165,11 +173,79 @@ const PricelistFormula = publicWidget.Widget.extend({
         savingEl.classList.toggle("d-none", !tier.saving);
         targetEl.querySelector("[type=submit]").disabled = !(tier.unitPrice > 0);
         this._openCard(targetEl);
+        if (targetEl !== cardEl && fromRect) {
+            this._slideFrom(fromRect, targetEl);
+        }
         if (targetEl !== cardEl && focusedClass && focusedClass !== "s_pricelist_formula_head") {
             // La carte quittée est masquée : le focus passe au même bouton de la nouvelle carte.
-            targetEl.querySelector(`.${focusedClass}`).focus();
+            targetEl.querySelector(`.${focusedClass}`).focus({ preventScroll: true });
         }
         return tier;
+    },
+    /**
+     * Fait glisser la vue d'une carte à l'autre. Cartes empilées (mobile) : la page est recalée pour
+     * que le sélecteur de quantité reste sous le doigt, et ce sont les cartes qui glissent derrière
+     * lui. Cartes côte à côte : le sélecteur glisse jusqu'à sa nouvelle carte.
+     *
+     * @private
+     * @param {DOMRect} fromRect position du champ de quantité de la carte quittée
+     * @param {HTMLElement} targetEl carte ouverte
+     */
+    _slideFrom(fromRect, targetEl) {
+        const formEl = targetEl.querySelector(".s_pricelist_formula_form");
+        const inputEl = targetEl.querySelector(".s_pricelist_formula_qty");
+        const rowEl = this._getArea().firstElementChild;
+        let toRect = inputEl.getBoundingClientRect();
+        // Déplacement apparent des cartes dû au recalage de la page.
+        let shift = 0;
+        if (Math.abs(fromRect.left - toRect.left) < 1) {
+            const scroller = closestScrollableY(this.el) || document.scrollingElement;
+            const top = scroller.scrollTop + toRect.top - fromRect.top;
+            scroller.scrollTo({ top, behavior: "instant" });
+            const scrolledRect = inputEl.getBoundingClientRect();
+            shift = toRect.top - scrolledRect.top;
+            toRect = scrolledRect;
+        }
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            return;
+        }
+        // Écart restant, non nul côte à côte ou si la page ne peut pas défiler assez.
+        const dx = fromRect.left - toRect.left;
+        const dy = fromRect.top - toRect.top;
+        const apply = (progress) => {
+            const left = 1 - progress;
+            rowEl.style.transform = left ? `translateY(${shift * left}px)` : "";
+            formEl.style.transform = left
+                ? `translate(${dx * left}px, ${(dy - shift) * left}px)`
+                : "";
+            // Une carte coupe ce qui dépasse : le temps du glissement, le sélecteur doit en sortir.
+            targetEl.classList.toggle("s_pricelist_formula_sliding", Boolean(left));
+        };
+        let startTime;
+        const step = (time) => {
+            startTime ??= time;
+            const elapsed = Math.min((time - startTime) / SLIDE_DURATION, 1);
+            apply(1 - (1 - elapsed) ** 3);
+            if (elapsed < 1) {
+                this.slide.frame = requestAnimationFrame(step);
+            } else {
+                this.slide = null;
+            }
+        };
+        apply(0);
+        this.slide = { apply, frame: requestAnimationFrame(step) };
+    },
+    /**
+     * Termine d'un coup un glissement en cours, avant de mesurer ou de retirer les cartes.
+     *
+     * @private
+     */
+    _finishSlide() {
+        if (this.slide) {
+            cancelAnimationFrame(this.slide.frame);
+            this.slide.apply(1);
+            this.slide = null;
+        }
     },
     /**
      * @private
