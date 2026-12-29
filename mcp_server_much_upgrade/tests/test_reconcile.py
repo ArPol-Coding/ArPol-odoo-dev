@@ -5,7 +5,6 @@ from odoo.addons.mcp_server.controllers import utils as mcp_utils
 from odoo.addons.mcp_server.models.mcp_tools_write import McpToolsWrite as OriginalTools
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
-from odoo.tools import mute_logger
 
 from ..models.mcp_enabled_model import PARAM_PREFIX
 
@@ -35,7 +34,8 @@ class TestCallModelMethodUnchanged(ReconcileToolsCommon):
         calls = [
             ("res.partner", "mcp_reconcile", [1], [2], {"move_line_ids": [3]}),
             ("res.partner", "action_archive", [1], None, None),
-            (LINE_MODEL, "action_undo_reconciliation", [1], None, None),
+            (LINE_MODEL, "action_open_recon_st_line", [1], None, None),
+            ("account.move", "action_undo_reconciliation", [1], None, None),
             (LINE_MODEL, "_mcp_reconcile", [1], None, {}),
             (LINE_MODEL, None, None, None, None),
         ]
@@ -68,10 +68,8 @@ class TestCallModelMethodUnchanged(ReconcileToolsCommon):
     def test_not_available_without_accounting(self):
         tools = self.env["mcp.mixin"]
         with patch.object(type(tools), "_mcp_reconcile_available", return_value=False):
-            self.assertNotIn(
-                "mcp_reconcile",
-                tools._get_mcp_tools()["call_model_method"]["description"],
-            )
+            description = tools._get_mcp_tools()["call_model_method"]["description"]
+            self.assertNotIn("mcp_reconcile", description)
             with patch.object(
                 OriginalTools, "call_model_method", return_value="original"
             ):
@@ -349,7 +347,7 @@ class TestReconcile(ReconcileToolsCommon):
         invoice = self._invoice(60)
         line = self._line(60)
         self._call(line, self._term(invoice))
-        line.action_undo_reconciliation()
+        self._undo(line)
         self.assertFalse(line.is_reconciled)
         self.assertEqual(invoice.amount_residual, 60)
         self._call(line, self._term(invoice))
@@ -403,32 +401,108 @@ class TestReconcile(ReconcileToolsCommon):
         self.bookkeeper.company_ids = self.other_company
         self._assert_refused(line, amls, "", error=AccessError)
 
-    @mute_logger("odoo.addons.base.models.ir_model", "odoo.addons.base.models.ir_rule")
-    def test_current_undo_behaviour(self):
-        """Constat : l'annulation suit seulement « Allow Method Calls » et Odoo."""
-        expected = {
-            self.not_allowed: False,
-            self.employee: False,
-            self.invoicing: False,
-            self.basic: True,
-            self.bookkeeper: True,
-        }
-        for user, allowed in expected.items():
+    # ------------------------------------------------------------------
+    # Annulation
+    # ------------------------------------------------------------------
+    def _undo(self, line, user=None, **kwargs):
+        return self._tools(user or self.bookkeeper).call_model_method(
+            LINE_MODEL, "action_undo_reconciliation", record_ids=line.ids, **kwargs
+        )
+
+    def _reconciled(self, amount=30):
+        invoice = self._invoice(amount)
+        line = self._line(amount)
+        self._call(line, self._term(invoice))
+        return line, invoice
+
+    def _assert_undo_refused(self, line, invoice, message, error=AccessError, **kw):
+        amls = self._term(invoice)
+        before = self._snapshot(line, amls)
+        with self.assertRaisesRegex(error, message):
+            self._undo(line, **kw)
+        self.assertEqual(self._snapshot(line, amls), before)
+
+    def test_undo(self):
+        line, invoice = self._reconciled()
+        result = self._undo(line)["structuredContent"]
+        self.assertTrue(result["success"])
+        self.assertFalse(result["result"]["reconciled"])
+        self.assertEqual(result["result"]["entries"][0]["id"], invoice.id)
+        self.assertEqual(result["result"]["entries"][0]["amount_residual"], 30)
+        self.assertFalse(line.is_reconciled)
+        self.assertEqual(invoice.amount_residual, 30)
+        self.assertIn(
+            self.journal.suspense_account_id, line.move_id.line_ids.account_id
+        )
+        note = line.move_id.message_ids[0]
+        self.assertEqual(note.author_id, self.bookkeeper.partner_id)
+        self.assertEqual(note.subtype_id, self.env.ref("mail.mt_note"))
+        self.assertFalse(note.partner_ids)
+        self.assertTrue(note.date)
+        self.assertIn("undone", note.body)
+        self.assertIn(str(line.id), note.body)
+        self.assertIn(invoice.name, note.body)
+
+    def test_undo_refused_to_non_accountants(self):
+        line, invoice = self._reconciled()
+        for user in (self.basic, self.invoicing, self.employee):
             with self.subTest(user=user.login):
-                invoice = self._invoice(30)
-                line = self._line(30)
-                self._call(line, self._term(invoice))
-                self.env.flush_all()
-                try:
-                    with self.env.cr.savepoint():
-                        self._tools(user).call_model_method(
-                            LINE_MODEL, "action_undo_reconciliation", line.ids
-                        )
-                        self.env.flush_all()
-                except AccessError:
-                    pass
-                self.env.invalidate_all()
-                self.assertEqual(line.is_reconciled, not allowed)
+                self._assert_undo_refused(line, invoice, "Only accountants", user=user)
+
+    def test_undo_refused_without_method_calls(self):
+        line, invoice = self._reconciled()
+        self._assert_undo_refused(
+            line, invoice, "Method calls are not enabled", user=self.not_allowed
+        )
+
+    def test_undo_refused_company_not_allowed(self):
+        line, invoice = self._reconciled()
+        for companies in (self.other_company, self.env["res.company"]):
+            with self.subTest(companies=companies.mapped("name")):
+                self._allow_companies(companies)
+                self._assert_undo_refused(line, invoice, "not allowed for the company")
+
+    def test_undo_refused_company_of_another_user(self):
+        line, invoice = self._reconciled()
+        self.bookkeeper.company_ids = self.other_company
+        self._assert_undo_refused(line, invoice, "")
+
+    def test_undo_refused_several_lines(self):
+        first, __ = self._reconciled()
+        second, __ = self._reconciled()
+        with self.assertRaisesRegex(UserError, "Only one bank statement line"):
+            self._undo(first | second)
+        self.assertTrue(first.is_reconciled and second.is_reconciled)
+
+    def test_undo_refused_bad_calls(self):
+        line, invoice = self._reconciled()
+        self._assert_undo_refused(
+            line, invoice, "takes no argument", error=UserError, args=[1]
+        )
+        self._assert_undo_refused(
+            line, invoice, "takes no argument", error=UserError, kwargs={"a": 1}
+        )
+        for record_ids in (None, [], [True], ["a"], [2**31 - 1]):
+            with self.subTest(record_ids=record_ids), self.assertRaises(UserError):
+                self._tools(self.bookkeeper).call_model_method(
+                    LINE_MODEL, " action_undo_reconciliation ", record_ids=record_ids
+                )
+        self.assertTrue(line.is_reconciled)
+
+    def test_undo_refused_not_reconciled(self):
+        invoice = self._invoice(30)
+        self._assert_undo_refused(
+            self._line(30), invoice, "is not reconciled", error=UserError
+        )
+
+    def test_undo_nothing_written_when_the_log_fails(self):
+        line, invoice = self._reconciled()
+        with patch.object(
+            type(self.env["mcp.mixin"]),
+            "_mcp_undo_reconcile_log",
+            side_effect=UserError("no log"),
+        ):
+            self._assert_undo_refused(line, invoice, "no log", error=UserError)
 
     # ------------------------------------------------------------------
     # Refus : appel
@@ -436,7 +510,7 @@ class TestReconcile(ReconcileToolsCommon):
     def test_refused_several_lines(self):
         amls = self._term(self._invoice(10))
         lines = self._line(10) | self._line(10)
-        with self.assertRaisesRegex(UserError, "one bank statement line per call"):
+        with self.assertRaisesRegex(UserError, "Only one bank statement line"):
             self._call(lines, amls)
         self.assertFalse(any(line.is_reconciled for line in lines))
 

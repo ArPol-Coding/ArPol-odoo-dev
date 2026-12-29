@@ -114,10 +114,15 @@ Partial payments, discounts and exchange differences are refused. A refusal is a
 that gives the reason, and nothing is written. A success is logged as an internal note on
 the bank entry.
 
-*Allow Method Calls* also opens the other public methods of the model, such as
-``action_undo_reconciliation``, which do not go through these checks. Without the
-Enterprise accounting application the tool is unchanged. All other calls are passed on
-unchanged to the add-on.
+Undoing a reconciliation (method ``action_undo_reconciliation`` of the same model, one line,
+no argument) goes through the **same access checks**: *Allow Method Calls*, Bookkeeper group,
+allowed company. It is also logged as an internal note, with the entries that were matched.
+These checks apply to MCP calls only, not to the Odoo screens.
+
+*Allow Method Calls* on other accounting models (``account.move``, ``account.move.line``)
+would open other methods that undo a reconciliation: leave it off. Without the Enterprise
+accounting application the tool is unchanged. All other calls are passed on unchanged to the
+add-on.
 
 Credits
 =======

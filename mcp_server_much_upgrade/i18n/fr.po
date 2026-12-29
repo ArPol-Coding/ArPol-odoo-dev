@@ -435,8 +435,8 @@ msgstr "Odoo ajouterait un écart (escompte, change ou reste) à ce rapprochemen
 #. module: mcp_server_much_upgrade
 #. odoo-python
 #: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
-msgid "Only accountants (group Bookkeeper) can reconcile bank lines."
-msgstr "Seuls les comptables (groupe Bookkeeper) peuvent rapprocher des lignes bancaires."
+msgid "Only accountants (group Bookkeeper) can reconcile bank lines or undo a reconciliation."
+msgstr "Seuls les comptables (groupe Bookkeeper) peuvent rapprocher des lignes bancaires ou annuler un rapprochement."
 
 #. module: mcp_server_much_upgrade
 #. odoo-python
@@ -447,8 +447,8 @@ msgstr "Passez les lignes d'écriture dans « kwargs » : {'move_line_ids': [ids
 #. module: mcp_server_much_upgrade
 #. odoo-python
 #: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
-msgid "Reconcile one bank statement line per call (%s given)."
-msgstr "Rapprochez une seule ligne de relevé par appel (%s reçues)."
+msgid "Only one bank statement line per call is allowed (%s given)."
+msgstr "Une seule ligne de relevé par appel est autorisée (%s reçues)."
 
 #. module: mcp_server_much_upgrade
 #. odoo-python
@@ -521,3 +521,33 @@ msgstr "son sens ne correspond pas à celui de la ligne bancaire."
 #: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
 msgid "the invoice is not posted."
 msgstr "la facture n'est pas validée."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "'%s' takes no argument."
+msgstr "« %s » ne prend aucun argument."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "The bank statement line is not reconciled."
+msgstr "La ligne de relevé n'est pas rapprochée."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "Odoo did not undo the reconciliation: nothing was written."
+msgstr "Odoo n'a pas annulé le rapprochement : rien n'a été enregistré."
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "Reconciliation of bank line %(id)s undone through MCP by %(user)s, amount %(amount)s. It was reconciled with:"
+msgstr "Rapprochement de la ligne bancaire %(id)s annulé par MCP par %(user)s, montant %(amount)s. Elle était rapprochée avec :"
+
+#. module: mcp_server_much_upgrade
+#. odoo-python
+#: code:addons/mcp_server_much_upgrade/models/mcp_tools_reconcile.py:0
+msgid "Reconciliation of bank line %s undone."
+msgstr "Rapprochement de la ligne bancaire %s annulé."

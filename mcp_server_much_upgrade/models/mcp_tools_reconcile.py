@@ -5,6 +5,7 @@ from odoo.exceptions import AccessError, UserError
 
 STATEMENT_LINE_MODEL = "account.bank.statement.line"
 RECONCILE_METHOD = "mcp_reconcile"
+UNDO_METHOD = "action_undo_reconciliation"
 # Même groupe que les droits natifs de l'écran de rapprochement (bank.rec.widget)
 RECONCILE_GROUP = "account.group_account_user"
 # Ajout à la description de l'outil d'origine, lu par les clients MCP (en anglais)
@@ -14,7 +15,9 @@ RECONCILE_DESCRIPTION = (
     "invoice journal items (kwargs={'move_line_ids': [account.move.line ids]}). The "
     "invoices must be posted, open, of the same company, partner and currency as the "
     "statement line, and their open amounts must add up exactly to its amount; "
-    "otherwise nothing is written and the error gives the reason."
+    "otherwise nothing is written and the error gives the reason. The method "
+    "'action_undo_reconciliation' undoes the reconciliation of ONE line "
+    "(record_ids=[id], no other argument)."
 )
 
 
@@ -23,9 +26,10 @@ class McpToolsReconcile(models.AbstractModel):
 
     La méthode native est privée (``bank.rec.widget._action_validate``) et ne contrôle
     ni le groupe comptable ni la correspondance des montants. L'outil d'origine
-    reconnaît ici une opération de plus, ``mcp_reconcile`` ; tout autre appel lui est
-    transmis tel quel. Le module ne dépend pas de la comptabilité : sans l'écran de
-    rapprochement d'Odoo Enterprise, rien ne change.
+    reconnaît ici une opération de plus, ``mcp_reconcile``. L'annulation native,
+    ``action_undo_reconciliation``, passe par les mêmes contrôles d'accès. Tout autre
+    appel lui est transmis tel quel. Le module ne dépend pas de la comptabilité : sans
+    l'écran de rapprochement d'Odoo Enterprise, rien ne change.
     """
 
     _inherit = "mcp.mixin"
@@ -50,10 +54,12 @@ class McpToolsReconcile(models.AbstractModel):
         if (
             model == STATEMENT_LINE_MODEL
             and isinstance(method, str)
-            and method.strip() == RECONCILE_METHOD
             and self._mcp_reconcile_available()
         ):
-            return self._mcp_reconcile(record_ids, args, kwargs)
+            if method.strip() == RECONCILE_METHOD:
+                return self._mcp_reconcile(record_ids, args, kwargs)
+            if method.strip() == UNDO_METHOD:
+                return self._mcp_undo_reconcile(record_ids, args, kwargs)
         return super().call_model_method(
             model, method, record_ids=record_ids, args=args, kwargs=kwargs
         )
@@ -68,6 +74,7 @@ class McpToolsReconcile(models.AbstractModel):
             record_ids, method_args, method_kwargs
         )
         st_line = self._mcp_reconcile_get_line(line_id)
+        self._mcp_reconcile_check_line(st_line)
         # Le traitement se fait dans la société de la ligne, quelle que soit la société
         # par défaut de l'utilisateur
         st_line = st_line.with_company(st_line.company_id)
@@ -94,7 +101,10 @@ class McpToolsReconcile(models.AbstractModel):
         # modifier des écritures et des lettrages, donc à passer la méthode native.
         if not self.env.user.has_group(RECONCILE_GROUP):
             raise AccessError(
-                _("Only accountants (group Bookkeeper) can reconcile bank lines.")
+                _(
+                    "Only accountants (group Bookkeeper) can reconcile bank lines or "
+                    "undo a reconciliation."
+                )
             )
 
     @api.model
@@ -110,17 +120,21 @@ class McpToolsReconcile(models.AbstractModel):
             raise UserError(
                 _("'kwargs' must contain 'move_line_ids' and nothing else.")
             )
+        return self._mcp_reconcile_line_id(record_ids), self._mcp_reconcile_ids(
+            method_kwargs["move_line_ids"], "move_line_ids"
+        )
+
+    @api.model
+    def _mcp_reconcile_line_id(self, record_ids):
         line_ids = self._mcp_reconcile_ids(record_ids, "record_ids")
         if len(line_ids) != 1:
             raise UserError(
                 _(
-                    "Reconcile one bank statement line per call (%s given).",
+                    "Only one bank statement line per call is allowed (%s given).",
                     len(line_ids),
                 )
             )
-        return line_ids[0], self._mcp_reconcile_ids(
-            method_kwargs["move_line_ids"], "move_line_ids"
-        )
+        return line_ids[0]
 
     @api.model
     def _mcp_reconcile_ids(self, value, name):
@@ -138,6 +152,7 @@ class McpToolsReconcile(models.AbstractModel):
 
     @api.model
     def _mcp_reconcile_get_line(self, line_id):
+        """Ligne validée d'une société autorisée (rapprochement et annulation)."""
         st_line = self.env[STATEMENT_LINE_MODEL].browse(line_id).exists()
         if not st_line:
             raise UserError(_("Bank statement line %s does not exist.", line_id))
@@ -155,6 +170,10 @@ class McpToolsReconcile(models.AbstractModel):
             )
         if st_line.move_id.state != "posted":
             raise UserError(_("The entry of the bank statement line is not posted."))
+        return st_line
+
+    @api.model
+    def _mcp_reconcile_check_line(self, st_line):
         if st_line.is_reconciled:
             raise UserError(_("The bank statement line is already reconciled."))
         if st_line.currency_id.is_zero(st_line.amount):
@@ -163,7 +182,6 @@ class McpToolsReconcile(models.AbstractModel):
             raise UserError(
                 _("Bank statement lines with a foreign currency are not supported.")
             )
-        return st_line
 
     @api.model
     def _mcp_reconcile_get_amls(self, st_line, move_line_ids):
@@ -312,6 +330,82 @@ class McpToolsReconcile(models.AbstractModel):
             line=st_line.id,
             invoices=", ".join(amls.move_id.mapped("name")),
         )
+        return {
+            "content": [{"type": "text", "text": message}],
+            "structuredContent": {
+                "success": True,
+                "result": result,
+                "message": message,
+            },
+        }
+
+    # ------------------------------------------------------------------
+    # Annulation
+    # ------------------------------------------------------------------
+    @api.model
+    def _mcp_undo_reconcile(self, record_ids, method_args, method_kwargs):
+        """Annulation native, après les mêmes contrôles d'accès que le rapprochement."""
+        self._mcp_reconcile_check_access()
+        if method_args or method_kwargs:
+            raise UserError(_("'%s' takes no argument.", UNDO_METHOD))
+        st_line = self._mcp_reconcile_get_line(self._mcp_reconcile_line_id(record_ids))
+        st_line = st_line.with_company(st_line.company_id)
+        _liquidity_lines, _suspense_lines, other_lines = st_line._seek_for_lines()
+        if not other_lines:
+            raise UserError(_("The bank statement line is not reconciled."))
+        # Relevé avant l'annulation, qui supprime les lettrages
+        partials = other_lines.matched_debit_ids | other_lines.matched_credit_ids
+        moves = (
+            partials.debit_move_id.move_id | partials.credit_move_id.move_id
+        ) - st_line.move_id
+        with self.env.cr.savepoint():
+            st_line.action_undo_reconciliation()
+            if st_line.is_reconciled or st_line._seek_for_lines()[2]:
+                raise UserError(
+                    _("Odoo did not undo the reconciliation: nothing was written.")
+                )
+            self._mcp_undo_reconcile_log(st_line, moves)
+        return self._mcp_undo_reconcile_result(st_line, moves)
+
+    @api.model
+    def _mcp_undo_reconcile_log(self, st_line, moves):
+        """Note interne sur l'écriture bancaire (auteur et date : ceux du message)."""
+        items = Markup("").join(
+            Markup("<li>%s</li>") % move._get_html_link() for move in moves
+        )
+        st_line.move_id.message_post(
+            body=Markup("<p>%s</p><ul>%s</ul>")
+            % (
+                _(
+                    "Reconciliation of bank line %(id)s undone through MCP by "
+                    "%(user)s, amount %(amount)s. It was reconciled with:",
+                    id=st_line.id,
+                    user=self.env.user.name,
+                    amount=st_line.currency_id.format(st_line.amount),
+                ),
+                items or Markup("<li>-</li>"),
+            ),
+            subtype_xmlid="mail.mt_note",
+        )
+
+    @api.model
+    def _mcp_undo_reconcile_result(self, st_line, moves):
+        result = {
+            "reconciled": st_line.is_reconciled,
+            "statement_line_id": st_line.id,
+            "bank_entry": st_line.move_id.name,
+            "company": st_line.company_id.name,
+            "entries": [
+                {
+                    "id": move.id,
+                    "name": move.name,
+                    "amount_residual": move.amount_residual,
+                    "payment_state": move.payment_state,
+                }
+                for move in moves
+            ],
+        }
+        message = _("Reconciliation of bank line %s undone.", st_line.id)
         return {
             "content": [{"type": "text", "text": message}],
             "structuredContent": {
