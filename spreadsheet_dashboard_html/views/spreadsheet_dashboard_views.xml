@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <record id="view_dashboard_html_list" model="ir.ui.view">
+        <field name="name">spreadsheet.dashboard.html.list</field>
+        <field name="model">spreadsheet.dashboard</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false" duplicate="false">
+                <field name="name" />
+                <field name="dashboard_group_id" />
+                <field name="has_html_content" widget="boolean" />
+                <field name="is_published" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dashboard_html_form" model="ir.ui.view">
+        <field name="name">spreadsheet.dashboard.html.form</field>
+        <field name="model">spreadsheet.dashboard</field>
+        <field name="arch" type="xml">
+            <form create="false" delete="false" duplicate="false">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1" />
+                        </h1>
+                    </div>
+                    <group>
+                        <field name="dashboard_group_id" readonly="1" />
+                    </group>
+                    <div class="alert alert-info" role="alert">
+                        <p>
+                            When this page is filled, it replaces the spreadsheet display of the
+                            dashboard. The filters stay in the bar above the page. Leave it empty
+                            to keep the native display.
+                        </p>
+                        <ul class="mb-0">
+                            <li>
+                                Add a sheet named <code>_HTML</code> to the spreadsheet: column A
+                                holds a name, column B the cell or formula that gives its value
+                                (for example <code>=Sales!C12</code>).
+                            </li>
+                            <li>
+                                In the page, write
+                                <code>&lt;span data-cell="name"&gt;&lt;/span&gt;</code>
+                                where the value must appear. It follows the dashboard filters.
+                            </li>
+                            <li>
+                                No script runs in the page and nothing is loaded from outside
+                                (only images written as <code>data:</code>).
+                            </li>
+                        </ul>
+                    </div>
+                    <field
+                        name="html_content"
+                        widget="code"
+                        options="{'mode': 'xml'}"
+                        nolabel="1"
+                    />
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_dashboard_html" model="ir.actions.act_window">
+        <field name="name">Dashboard Pages</field>
+        <field name="res_model">spreadsheet.dashboard</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_dashboard_html_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_dashboard_html_form')})]" />
+    </record>
+
+    <menuitem
+        id="menu_dashboard_html"
+        name="Dashboard Pages"
+        parent="spreadsheet_dashboard.spreadsheet_dashboard_menu_configuration"
+        action="action_dashboard_html"
+        groups="spreadsheet_dashboard.group_dashboard_manager"
+        sequence="20"
+    />
+
+</odoo>

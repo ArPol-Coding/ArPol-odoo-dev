@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<templates xml:space="preserve">
+    <t
+        t-inherit="spreadsheet.PublicReadonlySpreadsheet"
+        t-inherit-mode="extension"
+    >
+        <xpath expr="//Spreadsheet" position="replace">
+            <DashboardHtmlView t-if="htmlContent" html="htmlContent" model="model" />
+            <Spreadsheet t-else="" model="model" />
+        </xpath>
+    </t>
+</templates>
