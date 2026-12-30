@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="helpdesk_ticket_view_form_inherit_billing_line" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.inherit.billing.line</field>
+        <field name="model">helpdesk.ticket</field>
+        <!-- Même parent que les vues de vente et de contrat, priorité plus haute : appliquée après elles -->
+        <field name="priority">99</field>
+        <field name="inherit_id" ref="helpdesk_timesheet.helpdesk_ticket_view_form_inherit_helpdesk_timesheet" />
+        <field name="arch" type="xml">
+            <!-- Les deux champs d'origine restent dans la vue (cachés) : ils portent les données -->
+            <xpath expr="//label[@for='sale_line_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='sale_line_id']/.." position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='contract_line_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//label[@for='sale_line_id']" position="before">
+                <field
+                    name="billing_line"
+                    invisible="not partner_id or not use_helpdesk_timesheet"
+                    placeholder="Non-billable"
+                    groups="hr_timesheet.group_hr_timesheet_user"
+                    options="{'no_create': True}"
+                    context="{'helpdesk_billing_partner_id': commercial_partner_id, 'helpdesk_billing_company_id': company_id}"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>
