@@ -30,16 +30,24 @@ export function getCellValues(model) {
                 text: loading ? "…" : "#ERROR",
                 state: loading ? "loading" : "error",
                 title: loading ? "" : String(cell.message || cell.value || ""),
+                number: null,
             });
         } else {
-            values.set(name, { text: cell.formattedValue ?? "", state: "ok", title: "" });
+            values.set(name, {
+                text: cell.formattedValue ?? "",
+                state: "ok",
+                title: "",
+                number: typeof cell.value === "number" ? cell.value : null,
+            });
         }
     }
     return values;
 }
 
 /**
- * Remplit les éléments [data-cell] ; la valeur est toujours posée comme du texte.
+ * Remplit les éléments [data-cell] ; la valeur est toujours posée comme du texte. Une valeur
+ * numérique est aussi exposée en variable CSS --cell-value (nombre brut) : la page peut piloter
+ * une largeur ou une hauteur sans script, par ex. height: calc(var(--cell-value) * 1%).
  *
  * @param {Document} doc
  * @param {Map<string, {text: string, state: string, title: string}>} values
@@ -51,9 +59,15 @@ export function applyCellValues(doc, values) {
             text: "#NAME?",
             state: "missing",
             title: `${name}: not found in the ${MAPPING_SHEET_NAME} sheet`,
+            number: null,
         };
         if (el.textContent !== value.text) {
             el.textContent = value.text;
+        }
+        if (value.number === null) {
+            el.style.removeProperty("--cell-value");
+        } else {
+            el.style.setProperty("--cell-value", String(value.number));
         }
         el.setAttribute("data-state", value.state);
         if (value.title) {

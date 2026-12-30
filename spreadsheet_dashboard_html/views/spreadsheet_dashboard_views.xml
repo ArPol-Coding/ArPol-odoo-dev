@@ -44,6 +44,10 @@
                                 In the page, write
                                 <code>&lt;span data-cell="name"&gt;&lt;/span&gt;</code>
                                 where the value must appear. It follows the dashboard filters.
+                                A numeric value is also available to the style of the element as
+                                <code>--cell-value</code>, for example
+                                <code>height: calc(var(--cell-value) * 1%)</code>, to draw bars
+                                without script.
                             </li>
                             <li>
                                 No script runs in the page and nothing is loaded from outside

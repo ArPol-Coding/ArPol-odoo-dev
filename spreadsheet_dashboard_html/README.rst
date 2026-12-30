@@ -25,6 +25,10 @@ Behaviour
   text. A spreadsheet error shows ``#ERROR`` (the message is in the tooltip), an unknown name
   shows ``#NAME?``. The ``data-state`` attribute (``ok``, ``loading``, ``error``, ``missing``)
   lets the page style them.
+* A numeric value is also set on the element as the CSS variable ``--cell-value`` (raw
+  number). A page can size a bar or a gauge without script, for example
+  ``<div data-cell="share" style="width: calc(var(--cell-value) * 1%)"></div>``; scale the
+  values to the wanted range in the spreadsheet.
 * A *Full screen* button is added to every dashboard. It uses the browser full screen of the
   whole page (so the filter drop-downs stay usable) and hides the menu bar and the dashboard
   list. Where the browser refuses, the same layout is applied without browser full screen and

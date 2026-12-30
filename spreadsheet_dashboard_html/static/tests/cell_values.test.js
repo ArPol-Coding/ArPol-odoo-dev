@@ -75,3 +75,19 @@ test("a value containing markup stays text", () => {
     expect(doc.querySelector("b").children.length).toBe(0);
     expect(doc.querySelector("b").textContent).toBe("<img src=x onerror=alert(1)>");
 });
+
+test("a numeric value is exposed as the --cell-value CSS variable", () => {
+    const model = createModel({
+        A1: { content: "n" },
+        B1: { content: "=Data!A1*2" },
+        A2: { content: "t" },
+        B2: { content: "text" },
+    });
+    const doc = new DOMParser().parseFromString(
+        `<i data-cell="n"></i><i data-cell="t" style="--cell-value: 9"></i>`,
+        "text/html"
+    );
+    applyCellValues(doc, getCellValues(model));
+    expect(doc.querySelector("[data-cell=n]").style.getPropertyValue("--cell-value")).toBe("10");
+    expect(doc.querySelector("[data-cell=t]").style.getPropertyValue("--cell-value")).toBe("");
+});
