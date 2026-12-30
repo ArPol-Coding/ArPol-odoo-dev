@@ -17,6 +17,42 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "'%s' has an invalid type."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "'%s' must be valid JSON."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "'group_ids' must be a non-empty list of group IDs."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "'html_content' must be a string."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "'is_published' must be true or false."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "'name' is required."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard_html.view_dashboard_html_form
 msgid ""
 "Add a sheet named <code>_HTML</code> to the spreadsheet: column A\n"
@@ -26,6 +62,14 @@ msgstr ""
 "Ajoutez au tableur une feuille nommée <code>_HTML</code> : la colonne A "
 "contient un nom, la colonne B la cellule ou la formule qui donne sa valeur "
 "(par exemple <code>=Ventes!C12</code>)."
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid ""
+"Changing the spreadsheet by commands needs the Odoo Enterprise spreadsheet "
+"edition. Send the page only."
+msgstr ""
 
 #. module: spreadsheet_dashboard_html
 #: model:ir.model,name:spreadsheet_dashboard_html.model_spreadsheet_dashboard_share
@@ -40,10 +84,28 @@ msgstr ""
 "Copie de la page HTML du tableau de bord, figée à la création du lien."
 
 #. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "Dashboard '%(name)s' (ID %(id)s)"
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
 #: model:ir.actions.act_window,name:spreadsheet_dashboard_html.action_dashboard_html
 #: model:ir.ui.menu,name:spreadsheet_dashboard_html.menu_dashboard_html
 msgid "Dashboard Pages"
 msgstr "Pages des tableaux de bord"
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "Dashboard created, not published yet."
+msgstr "Tableau de bord créé, pas encore publié."
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "Dashboard updated."
+msgstr ""
 
 #. module: spreadsheet_dashboard_html
 #. odoo-javascript
@@ -88,6 +150,17 @@ msgstr ""
 "                                sans script."
 
 #. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "Invalid definition of a pivot, list, chart or filter: %s"
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#: model:ir.model,name:spreadsheet_dashboard_html.model_mcp_mixin
+msgid "MCP Tool Mixin"
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard_html.view_dashboard_html_form
 msgid ""
 "No script runs in the page and nothing is loaded from outside\n"
@@ -97,9 +170,56 @@ msgstr ""
 "(seules les images écrites en <code>data:</code> sont admises)."
 
 #. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "Nothing to change."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid ""
+"Odoo refuses the operation '%(operation)s' on dashboards for user "
+"'%(user)s'. Creating or editing dashboards requires the Admin role of the "
+"Dashboards application, and belonging to one of the dashboard's groups."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "Some groups of 'group_ids' do not exist."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
 #: model:ir.model,name:spreadsheet_dashboard_html.model_spreadsheet_dashboard
 msgid "Spreadsheet Dashboard"
 msgstr "Tableau de bord tableur"
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "The HTML page is refused:"
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "The page and the spreadsheet do not match:"
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid ""
+"The spreadsheet changed since it was read. Read the dashboard again, check "
+"that the change still makes sense, then retry."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "The spreadsheet is refused:"
+msgstr ""
 
 #. module: spreadsheet_dashboard_html
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard_html.view_dashboard_html_form
@@ -120,6 +240,32 @@ msgstr ""
 "range=\"nom\"&gt;&lt;/table&gt;</code> : toute la zone remplie de cette "
 "feuille devient le corps du tableau. Ajoutez <code>data-range-header</code> "
 "pour que la première ligne serve d'en-tête."
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "Unknown field '%(field)s' on '%(model)s'."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "Unknown model '%s'."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid "Unknown section: use the ID of a 'spreadsheet.dashboard.group'."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#. odoo-python
+#: code:addons/spreadsheet_dashboard_html/models/mcp_tools_dashboard.py:0
+msgid ""
+"User '%s' belongs to none of these groups and would lose access to the "
+"dashboard. Add one of the user's groups."
+msgstr ""
 
 #. module: spreadsheet_dashboard_html
 #: model:ir.model.fields,help:spreadsheet_dashboard_html.field_spreadsheet_dashboard__html_content

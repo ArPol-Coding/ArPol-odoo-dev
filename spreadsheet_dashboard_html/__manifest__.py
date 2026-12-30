@@ -2,12 +2,12 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 {
     "name": "Spreadsheet Dashboard HTML Page",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.2.0",
     "category": "Productivity/Dashboard",
-    "summary": "Replace the display of a dashboard by an HTML page fed by its spreadsheet",
+    "summary": "Replace the display of a dashboard by an HTML page fed by its spreadsheet, with MCP tools to build it",
     "author": "Armand Polmard",
     "website": "https://arpol.fr",
-    "depends": ["spreadsheet_dashboard"],
+    "depends": ["spreadsheet_dashboard", "mcp_server"],
     "data": [
         "views/spreadsheet_dashboard_views.xml",
     ],

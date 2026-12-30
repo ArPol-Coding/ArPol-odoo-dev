@@ -5,6 +5,16 @@ Spreadsheet Dashboard HTML Page
 Lets a dashboard of the *Dashboards* application show an HTML page instead of its spreadsheet.
 The page is fed by the spreadsheet, so it follows the dashboard filters.
 
+Requirements
+============
+
+* The *MCP Server* module (``mcp_server``): the HTML pages are meant to be written by an AI
+  assistant through the three tools below. The page can still be typed by hand in
+  *Dashboards > Configuration > Dashboard Pages*.
+* Odoo Enterprise (``spreadsheet_dashboard_edition``) to change a spreadsheet by commands
+  (``dashboard_update`` with ``commands``); creating a dashboard and writing its page work
+  without it.
+
 Configuration
 =============
 
@@ -52,6 +62,32 @@ Behaviour
   (``flex-wrap``, relative widths).
 * The native *Share* link shows the page, frozen with the spreadsheet at the time the link is
   created. Editing the page afterwards does not change an existing link.
+
+MCP tools
+=========
+
+Three tools are added to the MCP server. They run as the calling user, never with ``sudo``,
+and follow the rights of Odoo (Admin role of the Dashboards application to create or modify,
+membership of one of the dashboard groups) and the MCP configuration of the model
+``spreadsheet.dashboard`` (read, create, write; no deletion, no method call). There is no tool to
+delete a dashboard or to create a public link.
+
+``dashboard_read``
+    Name, section, allowed groups, visibility, HTML page, spreadsheet snapshot and revisions,
+    ``revision_id``, and whether the caller can write.
+``dashboard_create``
+    Creates a hidden dashboard from a spreadsheet (native JSON) and an optional page. The groups
+    are mandatory and the creator must belong to one of them.
+``dashboard_update``
+    Name, section, groups, visibility (``is_published``), page, and spreadsheet changes as native
+    commands added to the history (manual edits are kept; refused if somebody edited the
+    spreadsheet since ``revision_id``).
+
+Before writing, the tools check that: the page contains no script, link, form or external
+resource; every ``data-cell`` is listed in column A of the ``_HTML`` sheet and its column B is a
+formula; every ``data-range`` has its ``_HTML_<name>`` sheet; pivots, lists and filters use
+existing models and fields; a command cannot leave the page pointing at something that no longer
+exists (a refused command would otherwise make the dashboard fail to open for everybody).
 
 Security
 ========
