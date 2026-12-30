@@ -24,12 +24,10 @@ patch(SpreadsheetDashboardAction.prototype, {
         useExternalListener(
             window,
             "keydown",
-            (ev) => {
-                if (ev.key === "Escape" && this.fullscreen.active && !document.fullscreenElement) {
-                    this.setFullscreen(false);
-                }
-            },
-            { capture: true }
+            (ev) => ev.key === "Escape" && this.exitFallbackFullscreen(),
+            {
+                capture: true,
+            }
         );
         onWillUnmount(() => {
             if (document.fullscreenElement) {
@@ -41,6 +39,12 @@ patch(SpreadsheetDashboardAction.prototype, {
 
     get fullscreenTitle() {
         return this.fullscreen.active ? _t("Exit full screen") : _t("Full screen");
+    },
+
+    exitFallbackFullscreen() {
+        if (this.fullscreen.active && !document.fullscreenElement) {
+            this.setFullscreen(false);
+        }
     },
 
     setFullscreen(active) {

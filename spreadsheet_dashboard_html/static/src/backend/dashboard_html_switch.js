@@ -15,6 +15,7 @@ export class DashboardHtmlSwitch extends Component {
         dashboardId: Number,
         model: Object,
         isSample: { type: Boolean, optional: true },
+        onEscape: { type: Function, optional: true },
         slots: Object,
     };
 

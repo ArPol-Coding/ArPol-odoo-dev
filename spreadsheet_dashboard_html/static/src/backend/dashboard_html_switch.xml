@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <templates xml:space="preserve">
     <t t-name="spreadsheet_dashboard_html.DashboardHtmlSwitch">
-        <DashboardHtmlView t-if="state.html" html="state.html" model="props.model" />
+        <DashboardHtmlView
+            t-if="state.html"
+            html="state.html"
+            model="props.model"
+            onEscape="props.onEscape"
+        />
         <t t-else="">
             <t t-slot="default" />
         </t>
@@ -27,6 +32,7 @@
                 dashboardId="dashboard.id"
                 model="dashboard.model"
                 isSample="!!dashboard.isSample"
+                onEscape.bind="exitFallbackFullscreen"
             >
                 <MobileFigureContainer spreadsheetModel="dashboard.model" t-key="dashboard.id" />
             </DashboardHtmlSwitch>
@@ -37,6 +43,7 @@
                 dashboardId="dashboard.id"
                 model="dashboard.model"
                 isSample="!!dashboard.isSample"
+                onEscape.bind="exitFallbackFullscreen"
             >
                 <SpreadsheetComponent model="dashboard.model" t-key="dashboard.id" />
             </DashboardHtmlSwitch>
