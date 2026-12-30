@@ -4,6 +4,25 @@ import { Component, useEffect, useExternalListener, useRef } from "@odoo/owl";
 import { buildDashboardSrcdoc } from "./html_sanitizer";
 import { applyCellValues, applyRanges, getCellValues } from "./cell_values";
 
+const relayedDocuments = new WeakSet();
+
+/**
+ * Le focus dans la page ne doit pas priver la fenêtre de la touche Échap (plein écran). Le
+ * document de l'iframe peut être remplacé après son premier chargement : l'écouteur est donc
+ * vérifié à chaque mise à jour, pas seulement au chargement.
+ */
+function relayEscape(doc) {
+    if (relayedDocuments.has(doc)) {
+        return;
+    }
+    relayedDocuments.add(doc);
+    doc.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape") {
+            window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        }
+    });
+}
+
 /**
  * Affiche la page HTML d'un tableau de bord dans un iframe sans script. Le document de l'iframe
  * reste accessible au parent (allow-same-origin sans allow-scripts) : les valeurs sont mises à
@@ -53,21 +72,13 @@ export class DashboardHtmlView extends Component {
     }
 
     onLoad() {
-        const doc = this.frame.el.contentDocument;
-        // Le focus dans la page ne doit pas priver la fenêtre de la touche Échap (plein écran).
-        doc.addEventListener("keydown", (ev) => {
-            if (ev.key === "Escape") {
-                window.dispatchEvent(
-                    new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
-                );
-            }
-        });
         this.refreshValues();
     }
 
     refreshValues() {
         const doc = this.frame.el && this.frame.el.contentDocument;
         if (doc && doc.body) {
+            relayEscape(doc);
             applyCellValues(doc, getCellValues(this.props.model));
             applyRanges(doc, this.props.model);
         }
