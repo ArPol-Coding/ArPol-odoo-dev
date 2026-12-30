@@ -37,7 +37,9 @@ class TestHtmlContent(DashboardHtmlCommon):
         dashboard = self.create_dashboard(html_content="<p>page</p>")
         outsider = new_test_user(self.env, login="html_outsider")
         self.assertFalse(
-            self.env["spreadsheet.dashboard"].with_user(outsider).search([("id", "=", dashboard.id)])
+            self.env["spreadsheet.dashboard"]
+            .with_user(outsider)
+            .search([("id", "=", dashboard.id)])
         )
 
     def test_edit_views_load(self):

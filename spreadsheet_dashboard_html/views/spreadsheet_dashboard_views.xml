@@ -50,6 +50,16 @@
                                 without script.
                             </li>
                             <li>
+                                To show a block of cells at once (a pivot table, an extraction, a
+                                range), create a sheet named <code>_HTML_name</code> and put the
+                                block at its top left corner, for example
+                                <code>=Sales!A1:D20</code> or a pivot formula. In the page, write
+                                <code>&lt;table data-range="name"&gt;&lt;/table&gt;</code>: the
+                                whole filled area of that sheet becomes the table body. Add
+                                <code>data-range-header</code> to turn the first row into the
+                                table header.
+                            </li>
+                            <li>
                                 No script runs in the page and nothing is loaded from outside
                                 (only images written as <code>data:</code>).
                             </li>

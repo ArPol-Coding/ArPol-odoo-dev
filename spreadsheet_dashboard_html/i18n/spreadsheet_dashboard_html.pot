@@ -1,0 +1,116 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* spreadsheet_dashboard_html
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 14:25+0000\n"
+"PO-Revision-Date: 2026-12-30 14:25+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: spreadsheet_dashboard_html
+#: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard_html.view_dashboard_html_form
+msgid ""
+"Add a sheet named <code>_HTML</code> to the spreadsheet: column A\n"
+"                                holds a name, column B the cell or formula that gives its value\n"
+"                                (for example <code>=Sales!C12</code>)."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#: model:ir.model,name:spreadsheet_dashboard_html.model_spreadsheet_dashboard_share
+msgid "Copy of a shared dashboard"
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#: model:ir.model.fields,help:spreadsheet_dashboard_html.field_spreadsheet_dashboard_share__html_content
+msgid ""
+"Copy of the HTML page of the dashboard, frozen when the link is created."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#: model:ir.actions.act_window,name:spreadsheet_dashboard_html.action_dashboard_html
+#: model:ir.ui.menu,name:spreadsheet_dashboard_html.menu_dashboard_html
+msgid "Dashboard Pages"
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#. odoo-javascript
+#: code:addons/spreadsheet_dashboard_html/static/src/backend/dashboard_action_patch.js:0
+msgid "Exit full screen"
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#. odoo-javascript
+#: code:addons/spreadsheet_dashboard_html/static/src/backend/dashboard_action_patch.js:0
+msgid "Full screen"
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#: model:ir.model.fields,field_description:spreadsheet_dashboard_html.field_spreadsheet_dashboard__html_content
+#: model:ir.model.fields,field_description:spreadsheet_dashboard_html.field_spreadsheet_dashboard_share__html_content
+msgid "HTML Page"
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#: model:ir.model.fields,field_description:spreadsheet_dashboard_html.field_spreadsheet_dashboard__has_html_content
+msgid "HTML Page Set"
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard_html.view_dashboard_html_form
+msgid ""
+"In the page, write\n"
+"                                <code>&lt;span data-cell=\"name\"&gt;&lt;/span&gt;</code>\n"
+"                                where the value must appear. It follows the dashboard filters.\n"
+"                                A numeric value is also available to the style of the element as\n"
+"                                <code>--cell-value</code>, for example\n"
+"                                <code>height: calc(var(--cell-value) * 1%)</code>, to draw bars\n"
+"                                without script."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard_html.view_dashboard_html_form
+msgid ""
+"No script runs in the page and nothing is loaded from outside\n"
+"                                (only images written as <code>data:</code>)."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#: model:ir.model,name:spreadsheet_dashboard_html.model_spreadsheet_dashboard
+msgid "Spreadsheet Dashboard"
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard_html.view_dashboard_html_form
+msgid ""
+"To show a block of cells at once (a pivot table, an extraction, a\n"
+"                                range), create a sheet named <code>_HTML_name</code> and put the\n"
+"                                block at its top left corner, for example\n"
+"                                <code>=Sales!A1:D20</code> or a pivot formula. In the page, write\n"
+"                                <code>&lt;table data-range=\"name\"&gt;&lt;/table&gt;</code>: the\n"
+"                                whole filled area of that sheet becomes the table body. Add\n"
+"                                <code>data-range-header</code> to turn the first row into the\n"
+"                                table header."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#: model:ir.model.fields,help:spreadsheet_dashboard_html.field_spreadsheet_dashboard__html_content
+msgid ""
+"When filled, this page replaces the spreadsheet display of the dashboard. "
+"Values come from the spreadsheet through data-cell attributes."
+msgstr ""
+
+#. module: spreadsheet_dashboard_html
+#: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard_html.view_dashboard_html_form
+msgid ""
+"When this page is filled, it replaces the spreadsheet display of the\n"
+"                            dashboard. The filters stay in the bar above the page. Leave it empty\n"
+"                            to keep the native display."
+msgstr ""

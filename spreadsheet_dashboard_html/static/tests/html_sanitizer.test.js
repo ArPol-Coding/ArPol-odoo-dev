@@ -45,6 +45,12 @@ test("data-cell attributes and inline svg are kept", () => {
     expect(body.querySelector("svg rect")).not.toBe(null);
 });
 
+test("data-range attributes are kept", () => {
+    const body = bodyOf(`<table data-range="top" data-range-header></table>`);
+    expect(body.querySelector("table").getAttribute("data-range")).toBe("top");
+    expect(body.querySelector("table").hasAttribute("data-range-header")).toBe(true);
+});
+
 test("srcdoc carries the policy, the head styles and the page", () => {
     const srcdoc = buildDashboardSrcdoc(
         `<style>.a{color:red}</style><meta http-equiv="refresh" content="0;url=https://x.test"><p class="a">hi</p>`

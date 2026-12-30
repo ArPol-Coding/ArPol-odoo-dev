@@ -37,7 +37,9 @@ class TestShareHtml(DashboardHtmlCommon, HttpCase):
         url = self.env["spreadsheet.dashboard.share"].action_get_share_url(
             {"dashboard_id": dashboard.id, "spreadsheet_data": dashboard.spreadsheet_data}
         )
-        share = self.env["spreadsheet.dashboard.share"].search([("dashboard_id", "=", dashboard.id)])
+        share = self.env["spreadsheet.dashboard.share"].search(
+            [("dashboard_id", "=", dashboard.id)]
+        )
         self.assertEqual(url, share.full_url)
         self.assertEqual(share.html_content, "<p>rpc</p>")
 

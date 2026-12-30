@@ -2,7 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 {
     "name": "Spreadsheet Dashboard HTML Page",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.0",
     "category": "Productivity/Dashboard",
     "summary": "Replace the display of a dashboard by an HTML page fed by its spreadsheet",
     "author": "Armand Polmard",
@@ -23,6 +23,7 @@
             "spreadsheet_dashboard_html/static/src/shared/**/*.xml",
             "spreadsheet_dashboard_html/static/src/public/**/*.js",
             "spreadsheet_dashboard_html/static/src/public/**/*.xml",
+            "spreadsheet_dashboard_html/static/src/public/**/*.scss",
         ],
         "web.assets_backend": [
             "spreadsheet_dashboard_html/static/src/backend/**/*.scss",

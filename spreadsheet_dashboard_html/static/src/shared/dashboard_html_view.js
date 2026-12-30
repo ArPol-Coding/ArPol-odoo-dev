@@ -1,8 +1,8 @@
 /** @odoo-module */
 
-import { Component, useEffect, useRef } from "@odoo/owl";
+import { Component, useEffect, useExternalListener, useRef } from "@odoo/owl";
 import { buildDashboardSrcdoc } from "./html_sanitizer";
-import { applyCellValues, getCellValues } from "./cell_values";
+import { applyCellValues, applyRanges, getCellValues } from "./cell_values";
 
 /**
  * Affiche la page HTML d'un tableau de bord dans un iframe sans script. Le document de l'iframe
@@ -28,6 +28,28 @@ export class DashboardHtmlView extends Component {
             },
             () => [this.props.model]
         );
+        // À l'impression, l'iframe prend la hauteur de la page entière : sinon seule la partie
+        // visible à l'écran serait imprimée.
+        useExternalListener(window, "beforeprint", () => this.expandForPrint());
+        useExternalListener(window, "afterprint", () => this.restoreAfterPrint());
+    }
+
+    expandForPrint() {
+        const frame = this.frame.el;
+        const doc = frame && frame.contentDocument;
+        if (doc && doc.documentElement) {
+            this.refreshValues();
+            frame.style.height = `${doc.documentElement.scrollHeight}px`;
+            frame.style.flex = "none";
+        }
+    }
+
+    restoreAfterPrint() {
+        const frame = this.frame.el;
+        if (frame) {
+            frame.style.height = "";
+            frame.style.flex = "";
+        }
     }
 
     onLoad() {
@@ -38,6 +60,7 @@ export class DashboardHtmlView extends Component {
         const doc = this.frame.el && this.frame.el.contentDocument;
         if (doc && doc.body) {
             applyCellValues(doc, getCellValues(this.props.model));
+            applyRanges(doc, this.props.model);
         }
     }
 }

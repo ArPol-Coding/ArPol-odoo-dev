@@ -14,6 +14,9 @@ Configuration
    column A and, in column B, the cell or formula that gives its value, for example
    ``=Sales!C12``.
 #. In the page, write ``<strong data-cell="name"></strong>`` where the value must appear.
+#. For a block of cells (pivot table, extraction, range), create a sheet named ``_HTML_name``
+   whose top left cell holds the block, for example ``=Sales!A1:D20`` or a pivot formula, and
+   write ``<table data-range="name"></table>`` in the page.
 
 Behaviour
 =========
@@ -25,6 +28,14 @@ Behaviour
   text. A spreadsheet error shows ``#ERROR`` (the message is in the tooltip), an unknown name
   shows ``#NAME?``. The ``data-state`` attribute (``ok``, ``loading``, ``error``, ``missing``)
   lets the page style them.
+* A range shows the whole filled area of its ``_HTML_<name>`` sheet, from ``A1`` (empty trailing
+  rows and columns are dropped, so a pivot table that grows or shrinks with the filters is
+  followed). On a ``<table>``, the ``<tbody>`` is rebuilt and the ``<thead>`` and the styles you
+  wrote are kept; ``data-range-header`` makes the first row the header. On any other element a
+  table is created inside it. Cells get ``data-type="number"`` and ``--cell-value`` when they
+  hold a number, ``data-state`` when they are in error, and the table gets
+  ``data-state="missing"`` or ``"empty"`` if the sheet is absent or empty. A range is limited to
+  1000 rows and 50 columns (``data-truncated="true"`` is set when it is cut).
 * A numeric value is also set on the element as the CSS variable ``--cell-value`` (raw
   number). A page can size a bar or a gauge without script, for example
   ``<div data-cell="share" style="width: calc(var(--cell-value) * 1%)"></div>``; scale the
@@ -33,6 +44,12 @@ Behaviour
   whole page (so the filter drop-downs stay usable) and hides the menu bar and the dashboard
   list. Where the browser refuses, the same layout is applied without browser full screen and
   *Esc* leaves it.
+* Printing (*Ctrl+P* or the browser menu) prints the whole page, whatever the height of the
+  window, without the menu bar, the filter bar and the dashboard list; backgrounds are kept.
+  The filter values in use are not printed: show them in the page with a ``data-cell`` bound to
+  ``ODOO.FILTER.VALUE("Filter name")``.
+* On a narrow screen the page uses the width of the screen: write a responsive page
+  (``flex-wrap``, relative widths).
 * The native *Share* link shows the page, frozen with the spreadsheet at the time the link is
   created. Editing the page afterwards does not change an existing link.
 
@@ -47,7 +64,7 @@ dashboard, as the dashboard itself.
 Limitations
 ===========
 
-* Only single values (``data-cell``). Spreadsheet charts, tables and ranges are not reproduced:
-  draw them in the page (HTML, CSS or inline SVG) from values.
+* Spreadsheet charts are not reproduced: draw them in the page (HTML, CSS or inline SVG) from
+  values or ranges. Merged cells and cell styles of the spreadsheet are not carried over.
 * No script in the page.
 * Odoo 18 only: the dashboard screen is rewritten in Odoo 19.

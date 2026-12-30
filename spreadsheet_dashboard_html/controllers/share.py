@@ -2,9 +2,8 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
 from odoo import http
-from odoo.http import request
-
 from odoo.addons.spreadsheet_dashboard.controllers.share import DashboardShareRoute
+from odoo.http import request
 
 
 class DashboardHtmlShareRoute(DashboardShareRoute):

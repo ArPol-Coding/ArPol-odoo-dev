@@ -55,6 +55,8 @@ const BASE_STYLE = `
     html, body { margin: 0; }
     body { padding: 16px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
            font-size: 14px; color: #212529; background: #fff; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    @media print { body { padding: 0; } }
 `;
 
 /**
@@ -87,7 +89,7 @@ export function buildDashboardSrcdoc(html) {
     const doc = sanitizeDashboardDocument(html);
     const headStyles = [...doc.head.querySelectorAll("style")].map((el) => el.outerHTML).join("");
     return (
-        "<!DOCTYPE html><html><head><meta charset=\"utf-8\">" +
+        '<!DOCTYPE html><html><head><meta charset="utf-8">' +
         `<meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}">` +
         `<style>${BASE_STYLE}</style>${headStyles}</head><body>${doc.body.innerHTML}</body></html>`
     );
