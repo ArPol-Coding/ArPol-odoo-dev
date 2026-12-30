@@ -20,11 +20,17 @@ patch(SpreadsheetDashboardAction.prototype, {
             this.setFullscreen(Boolean(document.fullscreenElement))
         );
         // Plein écran de repli (sans API navigateur) : Échap le quitte.
-        useExternalListener(window, "keydown", (ev) => {
-            if (ev.key === "Escape" && this.fullscreen.active && !document.fullscreenElement) {
-                this.setFullscreen(false);
-            }
-        });
+        // En capture : certains modules traitent Échap avant la phase de remontée.
+        useExternalListener(
+            window,
+            "keydown",
+            (ev) => {
+                if (ev.key === "Escape" && this.fullscreen.active && !document.fullscreenElement) {
+                    this.setFullscreen(false);
+                }
+            },
+            { capture: true }
+        );
         onWillUnmount(() => {
             if (document.fullscreenElement) {
                 document.exitFullscreen().catch(() => {});

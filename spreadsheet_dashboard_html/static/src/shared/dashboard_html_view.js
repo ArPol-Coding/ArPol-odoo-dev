@@ -53,6 +53,15 @@ export class DashboardHtmlView extends Component {
     }
 
     onLoad() {
+        const doc = this.frame.el.contentDocument;
+        // Le focus dans la page ne doit pas priver la fenêtre de la touche Échap (plein écran).
+        doc.addEventListener("keydown", (ev) => {
+            if (ev.key === "Escape") {
+                window.dispatchEvent(
+                    new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+                );
+            }
+        });
         this.refreshValues();
     }
 
