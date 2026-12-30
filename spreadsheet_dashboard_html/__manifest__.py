@@ -4,7 +4,7 @@
     "name": "Spreadsheet Dashboard HTML Page",
     "version": "18.0.1.2.0",
     "category": "Productivity/Dashboard",
-    "summary": "Replace the display of a dashboard by an HTML page fed by its spreadsheet, with MCP tools to build it",
+    "summary": "HTML page fed by the spreadsheet in place of a dashboard display, with MCP tools",
     "author": "Armand Polmard",
     "website": "https://arpol.fr",
     "depends": ["spreadsheet_dashboard", "mcp_server"],
