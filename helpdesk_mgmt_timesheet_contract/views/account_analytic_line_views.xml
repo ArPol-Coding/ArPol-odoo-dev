@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="hr_timesheet_line_tree_inherit_contract" model="ir.ui.view">
+        <field name="name">account.analytic.line.list.inherit.timesheet.contract</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="hr_timesheet.hr_timesheet_line_tree" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='task_id']" position="after">
+                <field
+                    name="contract_line_id"
+                    optional="hide"
+                    readonly="readonly_timesheet"
+                    options="{'no_create': True}"
+                    groups="hr_timesheet.group_hr_timesheet_user"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_contract_contract_timesheet_user,contract.contract timesheet user,contract.model_contract_contract,hr_timesheet.group_hr_timesheet_user,1,0,0,0
+access_contract_line_timesheet_user,contract.line timesheet user,contract.model_contract_line,hr_timesheet.group_hr_timesheet_user,1,0,0,0
+access_contract_contract_helpdesk_user,contract.contract helpdesk user,contract.model_contract_contract,helpdesk_mgmt.group_helpdesk_user,1,0,0,0
+access_contract_line_helpdesk_user,contract.line helpdesk user,contract.model_contract_line,helpdesk_mgmt.group_helpdesk_user,1,0,0,0

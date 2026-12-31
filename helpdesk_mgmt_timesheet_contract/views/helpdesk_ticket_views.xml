@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="ticket_view_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.inherit.timesheet.contract</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt_project.ticket_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='milestone_id']/.." position="after">
+                <field name="commercial_partner_id" invisible="1" />
+                <field
+                    name="contract_line_id"
+                    invisible="not partner_id or not allow_timesheet"
+                    options="{'no_create': True}"
+                    groups="hr_timesheet.group_hr_timesheet_user"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="timesheet_helpdesk_ticket_view_form" model="ir.ui.view">
+        <field name="name">timesheet.helpdesk.ticket.form.inherit.contract</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt_timesheet.timesheet_helpdesk_ticket_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='timesheet_ids']/list/field[@name='unit_amount']" position="before">
+                <field name="readonly_timesheet" column_invisible="1" />
+                <field
+                    name="contract_line_id"
+                    column_invisible="not parent.partner_id"
+                    readonly="readonly_timesheet"
+                    domain="[('contract_id.contract_type', '=', 'sale'), ('partner_id', 'child_of', parent.commercial_partner_id), ('contract_id.company_id', '=', company_id)]"
+                    options="{'no_create': True}"
+                    optional="show"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ticket_view_tree" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.list.inherit.timesheet.contract</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt_project.ticket_view_tree" />
+        <field name="arch" type="xml">
+            <field name="project_id" position="after">
+                <field name="contract_line_id" optional="hide" groups="hr_timesheet.group_hr_timesheet_user" />
+            </field>
+        </field>
+    </record>
+</odoo>

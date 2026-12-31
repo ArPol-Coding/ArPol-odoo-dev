@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="contract_line_qty_formula_helpdesk_timesheet" model="contract.line.qty.formula">
+        <field name="name">Helpdesk Timesheets</field>
+        <field name="code">result = line and line._get_helpdesk_timesheet_quantity(period_first_date, period_last_date) or 0.0</field>
+    </record>
+</odoo>

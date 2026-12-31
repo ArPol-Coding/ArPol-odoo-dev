@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="contract_contract_form_view_timesheet" model="ir.ui.view">
+        <field name="name">contract.contract.form.timesheet</field>
+        <field name="model">contract.contract</field>
+        <field name="inherit_id" ref="contract.contract_contract_form_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    name="action_view_timesheets"
+                    type="object"
+                    icon="fa-clock-o"
+                    class="oe_stat_button"
+                    invisible="not timesheet_count"
+                    groups="hr_timesheet.group_hr_timesheet_user"
+                >
+                    <field string="Timesheets" name="timesheet_count" widget="statinfo" />
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>
