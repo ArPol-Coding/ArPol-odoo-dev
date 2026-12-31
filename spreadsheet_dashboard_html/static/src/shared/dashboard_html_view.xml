@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<templates xml:space="preserve">
+    <t t-name="spreadsheet_dashboard_html.DashboardHtmlView">
+        <iframe
+            class="o_dashboard_html_view"
+            t-ref="frame"
+            sandbox="allow-same-origin"
+            referrerpolicy="no-referrer"
+            t-att-srcdoc="srcdoc"
+            t-on-load="onLoad"
+            style="display: block; width: 100%; height: 100%; flex: 1 1 auto; border: 0; background: #fff;"
+        />
+    </t>
+</templates>
