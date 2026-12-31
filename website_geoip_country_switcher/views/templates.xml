@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="country_switcher" inherit_id="website.layout" name="Developer GeoIP Country Switcher">
+        <xpath expr="//body" position="inside">
+            <div id="geoip_country_switcher"
+                 class="geoip-country-switcher"
+                 t-if="debug and request.env.user.has_group('base.group_user')">
+                <i class="fa fa-globe me-1" title="Developer country for pricelist tests"/>
+                <select class="form-select form-select-sm" aria-label="Developer country">
+                    <option value="">Auto (IP)</option>
+                    <t t-set="override" t-value="request.session.get('geoip_country_override')"/>
+                    <t t-foreach="request.env['res.country'].sudo().search([], order='name')" t-as="country">
+                        <option t-att-value="country.code"
+                                t-att-selected="'selected' if country.code == override else None">
+                            <t t-esc="country.name"/> (<t t-esc="country.code"/>)
+                        </option>
+                    </t>
+                </select>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>
