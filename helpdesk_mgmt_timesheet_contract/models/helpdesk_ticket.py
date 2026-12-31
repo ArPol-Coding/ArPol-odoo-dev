@@ -58,12 +58,22 @@ class HelpdeskTicket(models.Model):
                 ticket.contract_line_id = False
 
     def write(self, vals):
+        if "contract_line_id" not in vals:
+            return super().write(vals)
+        # Ordre imposé par les modules qui lisent la ligne de vente des feuilles :
+        # une ligne retirée du ticket est retirée des feuilles avant l'écriture
+        # (sinon une feuille recalculée sur la vente porterait un instant les deux
+        # lignes), une ligne ajoutée l'est après (le recalcul de la vente a alors
+        # déjà vidé la ligne de vente).
+        clearing = not vals["contract_line_id"]
+        if clearing:
+            self._propagate_contract_line_to_timesheets(self.env["contract.line"])
         res = super().write(vals)
-        if "contract_line_id" in vals:
+        if not clearing:
             self._propagate_contract_line_to_timesheets()
         return res
 
-    def _propagate_contract_line_to_timesheets(self):
+    def _propagate_contract_line_to_timesheets(self, new_line=None):
         # sudo : le ticket peut porter les feuilles d'autres employés
         timesheets = self.sudo().timesheet_ids
-        timesheets._follow_ticket_contract_line()
+        timesheets._follow_ticket_contract_line(new_line)

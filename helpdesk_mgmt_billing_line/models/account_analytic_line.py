@@ -1,8 +1,23 @@
-from odoo import api, models
+from odoo import _, api, models
+from odoo.exceptions import ValidationError
 
 
 class AccountAnalyticLine(models.Model):
     _inherit = "account.analytic.line"
+
+    @api.constrains("so_line", "contract_line_id")
+    def _check_single_billing_line(self):
+        # Une feuille est facturée sur une vente OU sur un contrat, jamais sur les
+        # deux : ses heures seraient comptées deux fois.
+        for line in self:
+            if line.so_line and line.contract_line_id:
+                raise ValidationError(
+                    _(
+                        "The timesheet %(timesheet)s cannot be billed on a sales "
+                        "order item and on a contract line at the same time.",
+                        timesheet=line.display_name,
+                    )
+                )
 
     def _is_contract_line_followed(self):
         # Une feuille déjà facturée sur une vente, ou dont la ligne de vente a été

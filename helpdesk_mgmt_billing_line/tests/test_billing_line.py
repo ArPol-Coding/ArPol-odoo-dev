@@ -1,9 +1,8 @@
-from odoo.exceptions import AccessError, ValidationError
-from odoo.tests import tagged
-
 from odoo.addons.helpdesk_mgmt_timesheet_contract.tests.common import (
     HelpdeskTimesheetContractCommon,
 )
+from odoo.exceptions import AccessError, ValidationError
+from odoo.tests import tagged
 
 
 @tagged("post_install", "-at_install")
@@ -190,3 +189,37 @@ class TestHelpdeskBillingLine(HelpdeskTimesheetContractCommon):
         self.assertEqual(ticket.contract_line_id, self.contract_line)
         with self.assertRaises(AccessError):
             self.contract_line.with_user(self.user_employee).write({"name": "x"})
+
+    def test_a_timesheet_cannot_have_a_sale_line_and_a_contract_line(self):
+        ticket = self._create_ticket(sale_line_id=self.sale_line.id)
+        timesheet = self._timesheet(ticket)
+        self.assertEqual(timesheet.so_line, self.sale_line)
+        # contrat choisi à la main sur une feuille déjà sur une vente
+        with self.assertRaises(ValidationError):
+            timesheet.contract_line_id = self.contract_line
+        # ligne de vente écrite à la main sur une feuille déjà sur un contrat
+        on_contract = self._create_ticket(contract_line_id=self.contract_line.id)
+        other = self._timesheet(on_contract)
+        with self.assertRaises(ValidationError):
+            other.write({"so_line": self.sale_line.id, "is_so_line_edited": True})
+        # les deux à la création
+        with self.assertRaises(ValidationError):
+            self._timesheet(
+                self._create_ticket(),
+                so_line=self.sale_line.id,
+                contract_line_id=self.contract_line.id,
+            )
+
+    def test_changing_ticket_billing_never_trips_the_timesheet_constraint(self):
+        ticket = self._create_ticket(sale_line_id=self.sale_line.id)
+        sheets = self._timesheet(ticket) | self._timesheet(ticket, date="2026-01-12")
+        for line in (
+            self.contract_line,
+            self.sale_line_2,
+            self.contract_line,
+            self.sale_line,
+        ):
+            ticket.billing_line = line
+            for sheet in sheets:
+                self.assertFalse(sheet.so_line and sheet.contract_line_id)
+        self.assertEqual(sheets.so_line, self.sale_line)

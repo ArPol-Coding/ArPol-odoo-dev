@@ -66,10 +66,16 @@ class AccountAnalyticLine(models.Model):
         if self.is_contract_line_edited != edited:
             self.is_contract_line_edited = edited
 
-    def _follow_ticket_contract_line(self):
+    def _follow_ticket_contract_line(self, new_line=None):
+        """Aligne les feuilles suivies sur la ligne du ticket, ou sur ``new_line``
+        quand le ticket n'a pas encore été écrit."""
         for line in self:
             if line._is_contract_line_followed():
-                new = line.ticket_id.sudo().contract_line_id
+                new = (
+                    line.ticket_id.sudo().contract_line_id
+                    if new_line is None
+                    else new_line
+                )
                 if line.contract_line_id != new:
                     line.contract_line_id = new
 
