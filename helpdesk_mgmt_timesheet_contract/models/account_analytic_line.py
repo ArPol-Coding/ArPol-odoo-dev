@@ -36,19 +36,27 @@ class AccountAnalyticLine(models.Model):
         ticket = self.env["helpdesk.ticket"].sudo().browse(ticket_id)
         return ticket.contract_line_id
 
-    def _is_contract_line_followed(self):
-        """Vrai si la ligne de contrat peut être reprise du ticket : ni saisie
-        manuelle, ni feuille validée, ni date déjà couverte par une facture."""
+    def _is_contract_line_locked(self):
+        """Vrai si la ligne de contrat ne doit plus suivre le ticket : saisie
+        manuelle, feuille validée (timesheet_grid, s'il est installé) ou date déjà
+        couverte par une facture du contrat."""
         self.ensure_one()
-        if self.is_contract_line_edited or self.validated:
-            return False
+        if self.is_contract_line_edited:
+            return True
+        if "validated" in self._fields and self.validated:
+            return True
         last_invoiced = self.contract_line_id.sudo().last_date_invoiced
-        return not (last_invoiced and self.date and self.date <= last_invoiced)
+        return bool(last_invoiced and self.date and self.date <= last_invoiced)
+
+    def _is_contract_line_followed(self):
+        """Vrai si la ligne de contrat peut être reprise du ticket."""
+        self.ensure_one()
+        return not self._is_contract_line_locked()
 
     def _is_contract_line_manual(self):
         """Vrai si la ligne de contrat diffère de celle du ticket."""
         self.ensure_one()
-        return self.contract_line_id != self.helpdesk_ticket_id.sudo().contract_line_id
+        return self.contract_line_id != self.ticket_id.sudo().contract_line_id
 
     def _update_contract_line_edited(self):
         # Une valeur écrite explicitement et différente de celle du ticket est une
@@ -61,37 +69,37 @@ class AccountAnalyticLine(models.Model):
     def _follow_ticket_contract_line(self):
         for line in self:
             if line._is_contract_line_followed():
-                new = line.helpdesk_ticket_id.sudo().contract_line_id
+                new = line.ticket_id.sudo().contract_line_id
                 if line.contract_line_id != new:
                     line.contract_line_id = new
 
-    @api.onchange("helpdesk_ticket_id")
-    def _onchange_helpdesk_ticket_id_contract_line(self):
+    @api.onchange("ticket_id")
+    def _onchange_ticket_id_contract_line(self):
         for line in self:
-            if line.helpdesk_ticket_id and not line.is_contract_line_edited:
-                line.contract_line_id = line.helpdesk_ticket_id.contract_line_id
+            if line.ticket_id and not line.is_contract_line_edited:
+                line.contract_line_id = line.ticket_id.contract_line_id
 
     @api.model_create_multi
     def create(self, vals_list):
-        explicit = []
         for vals in vals_list:
-            explicit.append("contract_line_id" in vals)
-            ticket_id = vals.get("helpdesk_ticket_id") or self.env.context.get(
-                "default_helpdesk_ticket_id"
+            ticket_id = vals.get("ticket_id") or self.env.context.get(
+                "default_ticket_id"
             )
-            if ticket_id and not explicit[-1]:
-                vals["contract_line_id"] = self._get_ticket_contract_line(
-                    ticket_id
-                ).id
-        lines = super().create(vals_list)
-        for line, vals, is_explicit in zip(lines, vals_list, explicit):
-            if is_explicit and "is_contract_line_edited" not in vals:
-                line._update_contract_line_edited()
-        return lines
+            ticket_line = self._get_ticket_contract_line(ticket_id)
+            if "contract_line_id" not in vals:
+                if ticket_id:
+                    vals["contract_line_id"] = ticket_line.id
+            elif "is_contract_line_edited" not in vals:
+                # fixé avant la création : les champs calculés qui lisent la
+                # protection (ligne de vente) la voient dès l'insertion
+                vals["is_contract_line_edited"] = (
+                    vals["contract_line_id"] or False
+                ) != (ticket_line.id or False)
+        return super().create(vals_list)
 
     def write(self, vals):
         follow = self.env["account.analytic.line"]
-        if "helpdesk_ticket_id" in vals and "contract_line_id" not in vals:
+        if "ticket_id" in vals and "contract_line_id" not in vals:
             follow = self.filtered(lambda line: line._is_contract_line_followed())
         res = super().write(vals)
         if follow:

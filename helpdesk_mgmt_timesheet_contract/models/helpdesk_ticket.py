@@ -51,8 +51,7 @@ class HelpdeskTicket(models.Model):
 
     @api.onchange("partner_id")
     def _onchange_partner_id_contract_line(self):
-        # Même garde que la ligne de vente d'Enterprise : la ligne choisie doit
-        # appartenir au client du ticket.
+        # La ligne choisie doit appartenir au client du ticket.
         for ticket in self.filtered("contract_line_id"):
             line_partner = ticket.contract_line_id.sudo().partner_id
             if line_partner.commercial_partner_id != ticket.commercial_partner_id:

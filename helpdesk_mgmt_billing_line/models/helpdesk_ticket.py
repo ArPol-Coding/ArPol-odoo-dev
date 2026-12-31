@@ -48,18 +48,12 @@ class HelpdeskTicket(models.Model):
                     )
                 )
 
-    @api.depends(
-        "partner_id",
-        "use_helpdesk_sale_timesheet",
-        "project_id.pricing_type",
-        "project_id.sale_line_id",
-    )
-    def _compute_sale_line_id(self):
-        # Le calcul d'Enterprise propose une ligne de vente par défaut : il ne
-        # doit pas la remettre sur un ticket facturé sur un contrat.
-        on_contract = self.filtered("contract_line_id")
-        on_contract.sale_line_id = False
-        super(HelpdeskTicket, self - on_contract)._compute_sale_line_id()
+    @api.depends("contract_line_id")
+    def _compute_sale_line(self):
+        # Le calcul d'origine propose la ligne de vente du projet ou de la tâche :
+        # il ne doit pas la remettre sur un ticket facturé sur un contrat.
+        super()._compute_sale_line()
+        self.filtered("contract_line_id").sale_line_id = False
 
     @api.model
     def _clear_other_billing_line(self, vals):

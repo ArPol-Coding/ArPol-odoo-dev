@@ -1,20 +1,29 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <record id="helpdesk_ticket_view_form_inherit_timesheet_contract" model="ir.ui.view">
+    <record id="ticket_view_form" model="ir.ui.view">
         <field name="name">helpdesk.ticket.form.inherit.timesheet.contract</field>
         <field name="model">helpdesk.ticket</field>
-        <field name="inherit_id" ref="helpdesk_timesheet.helpdesk_ticket_view_form_inherit_helpdesk_timesheet" />
+        <field name="inherit_id" ref="helpdesk_mgmt_project.ticket_view_form" />
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='email_cc']" position="before">
+            <xpath expr="//field[@name='milestone_id']/.." position="after">
                 <field name="commercial_partner_id" invisible="1" />
                 <field
                     name="contract_line_id"
-                    invisible="not partner_id or not use_helpdesk_timesheet"
+                    invisible="not partner_id or not allow_timesheet"
                     options="{'no_create': True}"
                     groups="hr_timesheet.group_hr_timesheet_user"
                 />
             </xpath>
+        </field>
+    </record>
+
+    <record id="timesheet_helpdesk_ticket_view_form" model="ir.ui.view">
+        <field name="name">timesheet.helpdesk.ticket.form.inherit.contract</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt_timesheet.timesheet_helpdesk_ticket_view_form" />
+        <field name="arch" type="xml">
             <xpath expr="//field[@name='timesheet_ids']/list/field[@name='unit_amount']" position="before">
+                <field name="readonly_timesheet" column_invisible="1" />
                 <field
                     name="contract_line_id"
                     column_invisible="not parent.partner_id"
@@ -27,13 +36,12 @@
         </field>
     </record>
 
-    <record id="helpdesk_tickets_view_tree_inherit_timesheet_contract" model="ir.ui.view">
+    <record id="ticket_view_tree" model="ir.ui.view">
         <field name="name">helpdesk.ticket.list.inherit.timesheet.contract</field>
         <field name="model">helpdesk.ticket</field>
-        <field name="priority">90</field>
-        <field name="inherit_id" ref="helpdesk.helpdesk_tickets_view_tree" />
+        <field name="inherit_id" ref="helpdesk_mgmt_project.ticket_view_tree" />
         <field name="arch" type="xml">
-            <field name="partner_id" position="after">
+            <field name="project_id" position="after">
                 <field name="contract_line_id" optional="hide" groups="hr_timesheet.group_hr_timesheet_user" />
             </field>
         </field>

@@ -3,16 +3,16 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
 {
-    "name": "Helpdesk Billing Line",
+    "name": "Helpdesk Mgmt Billing Line",
     "version": "18.0.1.0.0",
-    "category": "Services/Helpdesk",
+    "category": "After-Sales",
     "summary": "One field to bill a ticket on a sales order item or a contract line",
     "author": "ArPol",
     "website": "https://arpol.fr",
-    "license": "LGPL-3",
+    "license": "AGPL-3",
     "depends": [
-        "helpdesk_timesheet_contract",
-        "helpdesk_sale_timesheet",
+        "helpdesk_mgmt_timesheet_contract",
+        "helpdesk_mgmt_timesheet_sale",
     ],
     "data": [
         "views/helpdesk_ticket_views.xml",
