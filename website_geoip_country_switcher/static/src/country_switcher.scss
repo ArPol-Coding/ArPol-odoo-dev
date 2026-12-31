@@ -1,0 +1,35 @@
+.geoip-country-switcher {
+    position: fixed;
+    top: 0.75rem;
+    right: 7.5rem;
+    z-index: 1080;
+    display: flex;
+    align-items: center;
+    max-width: 15rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 0.5rem;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.15);
+
+    select {
+        width: 11rem;
+        padding-top: 0.1rem;
+        padding-bottom: 0.1rem;
+    }
+
+    @media (max-width: 575.98px) {
+        top: auto;
+        right: 0.5rem;
+        bottom: 0.5rem;
+        max-width: calc(100vw - 1rem);
+
+        select {
+            width: 9rem;
+        }
+    }
+}
+
+body.editor_enable .geoip-country-switcher {
+    display: none;
+}
