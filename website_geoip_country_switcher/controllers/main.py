@@ -14,8 +14,17 @@ class GeoipCountrySwitcher(http.Controller):
             raise AccessError("Only internal users can change the test country.")
 
     def _state(self):
+        geoip = request.geoip
         return {
             "country_code": request.website._get_geoip_country_code(),
+            "raw_country_code": geoip.country_code,
+            "raw_country_name": geoip.country_name,
+            "raw_get_country": geoip.get("country"),
+            "raw_get_country_code": geoip.get("country_code"),
+            "proxy": geoip.__class__.__name__,
+            "frontend_country": request.env["ir.http"].get_frontend_session_info().get(
+                "geoip_country_code"
+            ),
             "override": request.session.get(SESSION_COUNTRY_KEY) or False,
             "debug": bool(request.session.debug),
         }

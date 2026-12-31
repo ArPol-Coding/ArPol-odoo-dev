@@ -3,7 +3,7 @@
 
 {
     "name": "Website GeoIP Country Switcher",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.0",
     "category": "Website",
     "summary": "Developer-only session override of the visitor country used by website pricelists",
     "author": "Armand Polmard",
