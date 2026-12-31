@@ -1,0 +1,38 @@
+.o_spreadsheet_dashboard_fullscreen {
+    .o_main_navbar {
+        display: none !important;
+    }
+
+    .o_spreadsheet_dashboard_action {
+        .o_spreadsheet_dashboard_search_panel,
+        .o_search_panel_sidebar {
+            display: none !important;
+        }
+    }
+}
+
+.o_spreadsheet_dashboard_action .o_renderer:has(> .o_dashboard_html_view) {
+    display: flex;
+}
+
+@media print {
+    .o_web_client:has(.o_dashboard_html_view) {
+        &,
+        .o_action_manager,
+        .o_action,
+        .o_content,
+        .o_renderer {
+            display: block !important;
+            height: auto !important;
+            overflow: visible !important;
+            position: static !important;
+        }
+
+        .o_main_navbar,
+        .o_control_panel,
+        .o_spreadsheet_dashboard_search_panel,
+        .o_search_panel_sidebar {
+            display: none !important;
+        }
+    }
+}

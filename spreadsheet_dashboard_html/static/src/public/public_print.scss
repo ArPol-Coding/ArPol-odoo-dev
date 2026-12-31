@@ -1,0 +1,12 @@
+@media print {
+    .o-public-spreadsheet:has(.o_dashboard_html_view) {
+        height: auto !important;
+        display: block !important;
+
+        #spreadsheet-mount-anchor {
+            display: block;
+            height: auto !important;
+            overflow: visible !important;
+        }
+    }
+}

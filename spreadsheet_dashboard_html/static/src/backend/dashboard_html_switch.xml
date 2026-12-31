@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<templates xml:space="preserve">
+    <t t-name="spreadsheet_dashboard_html.DashboardHtmlSwitch">
+        <DashboardHtmlView
+            t-if="state.html"
+            html="state.html"
+            model="props.model"
+            onEscape="props.onEscape"
+        />
+        <t t-else="">
+            <t t-slot="default" />
+        </t>
+    </t>
+
+    <t
+        t-inherit="spreadsheet_dashboard.DashboardAction"
+        t-inherit-mode="extension"
+    >
+        <xpath expr="//SpreadsheetShareButton" position="before">
+            <button
+                class="btn btn-light o_dashboard_fullscreen_button"
+                t-att-title="fullscreenTitle"
+                t-on-click="toggleFullscreen"
+            >
+                <i class="fa fa-fw" t-att-class="fullscreen.active ? 'fa-compress' : 'fa-expand'" />
+            </button>
+        </xpath>
+        <xpath expr="//MobileFigureContainer" position="replace">
+            <DashboardHtmlSwitch
+                t-if="env.isSmall"
+                t-key="dashboard.id"
+                dashboardId="dashboard.id"
+                model="dashboard.model"
+                isSample="!!dashboard.isSample"
+                onEscape.bind="exitFallbackFullscreen"
+            >
+                <MobileFigureContainer spreadsheetModel="dashboard.model" t-key="dashboard.id" />
+            </DashboardHtmlSwitch>
+        </xpath>
+        <xpath expr="//SpreadsheetComponent" position="replace">
+            <DashboardHtmlSwitch
+                t-key="dashboard.id"
+                dashboardId="dashboard.id"
+                model="dashboard.model"
+                isSample="!!dashboard.isSample"
+                onEscape.bind="exitFallbackFullscreen"
+            >
+                <SpreadsheetComponent model="dashboard.model" t-key="dashboard.id" />
+            </DashboardHtmlSwitch>
+        </xpath>
+    </t>
+</templates>
